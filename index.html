@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;500;600&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  body { margin: 0; background: #f4f4f1; -webkit-font-smoothing: antialiased; }
+  a { color: #CC0033; }
+  a:hover { color: #930025; }
+  input, select, textarea, button { font-family: 'Public Sans', system-ui, sans-serif; }
+</style>
+</helmet>
+
+<div style="min-height: 100vh; font-family: 'Public Sans', system-ui, sans-serif; color: #1a1a1a;">
+
+  <div style="background: #CC0033; color: #fff; padding: 20px 30px 18px;">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px; max-width: 1520px; margin: 0 auto;">
+      <div>
+        <div style="font: 400 10.5px 'Public Sans', system-ui, sans-serif; letter-spacing: 0.13em; text-transform: uppercase; opacity: 0.82;">Rutgers School of Social Work</div>
+        <div style="font: 500 27px 'Newsreader', Georgia, serif; margin-top: 3px;">Schedule Projections — Online &amp; Blended</div>
+        <div style="font: 400 12.5px 'Public Sans', system-ui, sans-serif; opacity: 0.9; margin-top: 4px;">Your student report × each cohort's published curriculum grid → sections needed, term by term.</div>
+      </div>
+      <div style="display: flex; align-items: flex-end; gap: 9px;">
+        <div>
+          <div style="font: 600 9.5px 'Public Sans', system-ui, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.8; margin-bottom: 4px;">Projection term</div>
+          <div style="display: flex; gap: 7px;">
+            <select value="{{ season }}" onChange="{{ setSeason }}" style="border: none; border-radius: 8px; padding: 8px 10px; font: 600 13px 'Public Sans', system-ui, sans-serif; color: #1a1a1a; background: #fff;">
+              <option value="fall">Fall</option>
+              <option value="spring">Spring</option>
+              <option value="summer">Summer</option>
+            </select>
+            <input value="{{ year }}" onChange="{{ setYear }}" style="border: none; border-radius: 8px; padding: 8px 10px; font: 600 13px 'Public Sans', system-ui, sans-serif; color: #1a1a1a; background: #fff; width: 62px;" />
+          </div>
+        </div>
+        <button onClick="{{ prevTerm }}" title="Previous term" style="cursor: pointer; border: 1px solid rgba(255,255,255,0.45); background: rgba(255,255,255,0.12); color: #fff; border-radius: 8px; padding: 9px 11px; font: 600 13px 'Public Sans', system-ui, sans-serif;" style-hover="background: rgba(255,255,255,0.24);">←</button>
+        <button onClick="{{ nextTerm }}" title="Next term" style="cursor: pointer; border: 1px solid rgba(255,255,255,0.45); background: rgba(255,255,255,0.12); color: #fff; border-radius: 8px; padding: 9px 11px; font: 600 13px 'Public Sans', system-ui, sans-serif;" style-hover="background: rgba(255,255,255,0.24);">→</button>
+        <button onClick="{{ doWord }}" style="cursor: pointer; border: none; background: #fff; color: #CC0033; border-radius: 8px; padding: 10px 15px; font: 600 12.5px 'Public Sans', system-ui, sans-serif;" style-hover="background: #ffe9ee;">Word (.docx)</button>
+        <button onClick="{{ doExcel }}" style="cursor: pointer; border: none; background: #fff; color: #CC0033; border-radius: 8px; padding: 10px 15px; font: 600 12.5px 'Public Sans', system-ui, sans-serif;" style-hover="background: #ffe9ee;">Excel (.xlsx)</button>
+        <button onClick="{{ doCopy }}" style="cursor: pointer; border: 1px solid rgba(255,255,255,0.45); background: rgba(255,255,255,0.12); color: #fff; border-radius: 8px; padding: 10px 15px; font: 600 12.5px 'Public Sans', system-ui, sans-serif;" style-hover="background: rgba(255,255,255,0.24);">{{ copyLabel }}</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width: 1520px; margin: 0 auto; padding: 22px 30px 60px;">
+
+    <div style="background: #fff; border: 1px solid #e4e4df; border-radius: 13px; margin-bottom: 18px; overflow: hidden;">
+      <div onClick="{{ toggleRoster }}" style="cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 15px 20px;" style-hover="background: #faf9f7;">
+        <div>
+          <div style="font: 600 14.5px 'Public Sans', system-ui, sans-serif;">1 · Your student report</div>
+          <div style="font: 400 12px 'Public Sans', system-ui, sans-serif; color: #6a6a70; margin-top: 3px;">{{ rosterSummary }}</div>
+        </div>
+        <div style="font: 600 12px 'Public Sans', system-ui, sans-serif; color: #CC0033;">{{ rosterToggleLabel }}</div>
+      </div>
+
+      <sc-if value="{{ rosterOpen }}" hint-placeholder-val="{{ true }}">
+        <div style="padding: 4px 20px 20px; border-top: 1px solid #eeeee9;">
+          <div style="display: grid; grid-template-columns: minmax(310px, 390px) 1fr; gap: 24px; align-items: start;">
+
+            <div>
+              <div style="font: 600 10px 'Public Sans', system-ui, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: #8a8a90; margin: 16px 0 7px;">Paste the report</div>
+              <div style="font: 400 11.5px 'Public Sans', system-ui, sans-serif; color: #6a6a70; line-height: 1.55; margin-bottom: 8px;">Select all in the spreadsheet — <strong>including the header row</strong> — and paste here. It reads Academic Cohort, Academic Program, Not Registered, LOA, Specialization and Certificate, and applies each to the term you're projecting.</div>
+              <textarea value="{{ rosterText }}" onChange="{{ setRoster }}" placeholder="RUID	Last Name	First Name	…	Academic Program	Academic Cohort" style="width: 100%; box-sizing: border-box; height: 124px; border: 1px solid #dedeD8; border-radius: 9px; padding: 10px 12px; font: 400 11px ui-monospace, monospace; color: #1a1a1a; resize: vertical;"></textarea>
+              <div style="display: flex; align-items: center; gap: 10px; margin-top: 8px;">
+                <div style="font: 500 11.5px 'Public Sans', system-ui, sans-serif; color: {{ parseColor }};">{{ parseStatus }}</div>
+                <button onClick="{{ clearRoster }}" style="cursor: pointer; border: none; background: none; padding: 0; font: 600 11.5px 'Public Sans', system-ui, sans-serif; color: #8a8a90; text-decoration: underline; display: {{ clearDisplay }};">clear</button>
+              </div>
+
+              <div style="margin-top: 16px; display: {{ exclDisplay }};">
+                <div style="font: 600 10px 'Public Sans', system-ui, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: #8a8a90; margin-bottom: 7px;">Report flags for {{ termLabel }}</div>
+                <div style="display: flex; flex-direction: column; gap: 5px;">
+                  <sc-for list="{{ exclusions }}" as="x" hint-placeholder-count="3">
+                    <label style="display: flex; align-items: center; gap: 9px; padding: 7px 10px; border: 1px solid {{ x.border }}; background: {{ x.bg }}; border-radius: 8px; cursor: pointer; font: 500 12px 'Public Sans', system-ui, sans-serif;">
+                      <input type="checkbox" checked="{{ x.on }}" onChange="{{ x.toggle }}" style="accent-color: #CC0033;" />
+                      <span style="flex: 1;">{{ x.label }}</span>
+                      <span style="font-weight: 600; color: #6a6a70;">{{ x.count }}</span>
+                    </label>
+                  </sc-for>
+                </div>
+                <div style="font: 400 10.5px 'Public Sans', system-ui, sans-serif; color: #9a9aa0; line-height: 1.5; margin-top: 7px;">Checked groups are counted in the projection. A financial hold you expect to clear can be counted back in.</div>
+              </div>
+
+              <div style="margin-top: 14px; padding: 10px 13px; border: 1px solid #f0d3bf; background: #fdf5ef; border-radius: 9px; display: {{ unknownDisplay }};">
+                <div style="font: 700 11.5px 'Public Sans', system-ui, sans-serif; color: #b0561f; margin-bottom: 4px;">Cohort labels I couldn't place</div>
+                <div style="font: 400 11.5px 'Public Sans', system-ui, sans-serif; color: #7a4a2a; line-height: 1.5;">{{ unknownList }}</div>
+              </div>
+            </div>
+
+            <div>
+              <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 16px 0 7px;">
+                <div style="font: 600 10px 'Public Sans', system-ui, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: #8a8a90;">Cohorts enrolled in {{ termLabel }}</div>
+                <div style="font: 400 11px 'Public Sans', system-ui, sans-serif; color: #8a8a90;">edit any number to override the report</div>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(186px, 1fr)); gap: 8px;">
+                <sc-for list="{{ cohorts }}" as="c" hint-placeholder-count="10">
+                  <div style="border: 1px solid {{ c.border }}; background: {{ c.bg }}; border-radius: 10px; padding: 9px 11px;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                      <div style="font: 700 13px 'Public Sans', system-ui, sans-serif; color: #1a1a1a;">{{ c.code }}</div>
+                      <input value="{{ c.n }}" onChange="{{ c.setN }}" style="width: 48px; text-align: center; border: 1px solid #dedeD8; border-radius: 7px; padding: 4px 5px; font: 600 12.5px 'Public Sans', system-ui, sans-serif; background: #fff;" />
+                    </div>
+                    <div style="font: 400 10.5px 'Public Sans', system-ui, sans-serif; color: #7a7a80; margin-top: 4px; line-height: 1.4;">{{ c.meta }}</div>
+                    <div style="font: 500 10.5px 'Public Sans', system-ui, sans-serif; color: {{ c.srcColor }}; margin-top: 3px;">{{ c.srcLabel }}</div>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="padding: 16px; border: 1px dashed #dedeD8; border-radius: 10px; font: 400 12px 'Public Sans', system-ui, sans-serif; color: #8a8a90; display: {{ noCohortsDisplay }};">No cohort is scheduled to be enrolled in this term — change the projection term above, or paste your report.</div>
+
+              <div style="display: flex; flex-wrap: wrap; gap: 18px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #eeeee9;">
+                <div style="flex: 1; min-width: 220px;">
+                  <div style="font: 600 10px 'Public Sans', system-ui, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: #8a8a90; margin-bottom: 7px;">Specialization split</div>
+                  <div style="font: 400 11.5px 'Public Sans', system-ui, sans-serif; color: #6a6a70; line-height: 1.55; margin-bottom: 8px;">{{ specNote }}</div>
+                  <div style="display: flex; align-items: center; gap: 7px;">
+                    <input value="{{ clinPct }}" onChange="{{ setClinPct }}" style="width: 50px; text-align: center; border: 1px solid #dedeD8; border-radius: 8px; padding: 6px 6px; font: 700 13px 'Public Sans', system-ui, sans-serif;" />
+                    <span style="font: 500 11.5px 'Public Sans', system-ui, sans-serif; color: #6a6a70;">% clinical where undeclared</span>
+                  </div>
+                </div>
+                <div style="flex: 1.4; min-width: 280px;">
+                  <div style="font: 600 10px 'Public Sans', system-ui, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: #8a8a90; margin-bottom: 7px;">Add a group by hand</div>
+                  <div style="font: 400 11.5px 'Public Sans', system-ui, sans-serif; color: #6a6a70; line-height: 1.55; margin-bottom: 8px;">For a group the report doesn't label yet — name it, pick the cohort grid it follows, and how far behind.</div>
+                  <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">
+                    <input value="{{ ogLabel }}" onChange="{{ setOgLabel }}" placeholder="FT8*-9" style="width: 86px; border: 1px solid #dedeD8; border-radius: 8px; padding: 7px 9px; font: 600 12px 'Public Sans', system-ui, sans-serif;" />
+                    <select value="{{ ogBase }}" onChange="{{ setOgBase }}" style="border: 1px solid #dedeD8; border-radius: 8px; padding: 7px 9px; font: 500 12px 'Public Sans', system-ui, sans-serif; background: #fff;">
+                      <sc-for list="{{ allCohortCodes }}" as="o" hint-placeholder-count="4">
+                        <option value="{{ o.code }}">{{ o.code }}</option>
+                      </sc-for>
+                    </select>
+                    <select value="{{ ogBehind }}" onChange="{{ setOgBehind }}" style="border: 1px solid #dedeD8; border-radius: 8px; padding: 7px 9px; font: 500 12px 'Public Sans', system-ui, sans-serif; background: #fff;">
+                      <option value="1">1 behind</option>
+                      <option value="2">2 behind</option>
+                      <option value="3">3 behind</option>
+                    </select>
+                    <input value="{{ ogN }}" onChange="{{ setOgN }}" placeholder="#" style="width: 46px; text-align: center; border: 1px solid #dedeD8; border-radius: 8px; padding: 7px 9px; font: 600 12px 'Public Sans', system-ui, sans-serif;" />
+                    <button onClick="{{ addOg }}" style="cursor: pointer; border: none; background: #1a1a1a; color: #fff; border-radius: 8px; padding: 8px 13px; font: 600 12px 'Public Sans', system-ui, sans-serif;" style-hover="background: #333;">Add</button>
+                  </div>
+                  <div style="display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px;">
+                    <sc-for list="{{ ogList }}" as="g" hint-placeholder-count="0">
+                      <div style="display: flex; align-items: center; gap: 8px; border: 1px solid #f0d3bf; background: #fdf5ef; border-radius: 999px; padding: 6px 8px 6px 12px; font: 600 11.5px 'Public Sans', system-ui, sans-serif; color: #7a4a2a;">
+                        <span>{{ g.desc }}</span>
+                        <button onClick="{{ g.remove }}" style="cursor: pointer; border: none; background: none; color: #b0561f; font: 700 13px 'Public Sans', system-ui, sans-serif; line-height: 1; padding: 0 2px;">✕</button>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+
+    <div style="background: #fff; border: 1px solid #e4e4df; border-radius: 13px; margin-bottom: 18px; overflow: hidden;">
+      <div onClick="{{ toggleAdm }}" style="cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 15px 20px;" style-hover="background: #faf9f7;">
+        <div>
+          <div style="font: 600 14.5px 'Public Sans', system-ui, sans-serif;">2 · Admissions projections</div>
+          <div style="font: 400 12px 'Public Sans', system-ui, sans-serif; color: #6a6a70; margin-top: 3px;">{{ admSummary }}</div>
+        </div>
+        <div style="font: 600 12px 'Public Sans', system-ui, sans-serif; color: #CC0033;">{{ admToggleLabel }}</div>
+      </div>
+
+      <sc-if value="{{ admOpen }}" hint-placeholder-val="">
+        <div style="padding: 4px 20px 20px; border-top: 1px solid #eeeee9;">
+          <div style="font: 400 11.5px 'Public Sans', system-ui, sans-serif; color: #6a6a70; line-height: 1.55; margin: 14px 0 12px; max-width: 900px;">Cohorts that haven't started yet aren't on the student report, so their headcount comes from admissions. Enter whatever you have and the most reliable figure wins: final admit/coming, else admit/coming adjusted for melt, else admits × yield, else the enrollment target. Yield and melt rates are the 2023–2026 averages from the Online MSW Yield sheet, and you can override either.</div>
+          <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+              <tr>
+                <th style="text-align: left; font: 600 9.5px 'Public Sans', system-ui, sans-serif; letter-spacing: 0.09em; text-transform: uppercase; color: #8a8a90; padding: 0 8px 7px 0; border-bottom: 1px solid #e4e4df;">Entry point</th>
+                <th style="text-align: center; font: 600 9.5px 'Public Sans', system-ui, sans-serif; letter-spacing: 0.09em; text-transform: uppercase; color: #8a8a90; padding: 0 6px 7px; border-bottom: 1px solid #e4e4df; width: 74px;">Target</th>
+                <th style="text-align: center; font: 600 9.5px 'Public Sans', system-ui, sans-serif; letter-spacing: 0.09em; text-transform: uppercase; color: #8a8a90; padding: 0 6px 7px; border-bottom: 1px solid #e4e4df; width: 74px;">Admits</th>
+                <th style="text-align: center; font: 600 9.5px 'Public Sans', system-ui, sans-serif; letter-spacing: 0.09em; text-transform: uppercase; color: #8a8a90; padding: 0 6px 7px; border-bottom: 1px solid #e4e4df; width: 92px;">Admit/coming</th>
+                <th style="text-align: center; font: 600 9.5px 'Public Sans', system-ui, sans-serif; letter-spacing: 0.09em; text-transform: uppercase; color: #8a8a90; padding: 0 6px 7px; border-bottom: 1px solid #e4e4df; width: 92px;">Final adm/com</th>
+                <th style="text-align: center; font: 600 9.5px 'Public Sans', system-ui, sans-serif; letter-spacing: 0.09em; text-transform: uppercase; color: #8a8a90; padding: 0 6px 7px; border-bottom: 1px solid #e4e4df; width: 74px;">Yield %</th>
+                <th style="text-align: left; font: 600 9.5px 'Public Sans', system-ui, sans-serif; letter-spacing: 0.09em; text-transform: uppercase; color: #8a8a90; padding: 0 0 7px 10px; border-bottom: 1px solid #e4e4df; width: 30%;">Projected enrollment</th>
+              </tr>
+            </thead>
+            <tbody>
+              <sc-for list="{{ admRows }}" as="a" hint-placeholder-count="7">
+                <tr style="background: {{ a.rowBg }};">
+                  <td style="padding: 6px 8px 6px 0; border-bottom: 1px solid #f2f2ee; vertical-align: top;">
+                    <div style="font: 600 12.5px 'Public Sans', system-ui, sans-serif;">{{ a.label }}</div>
+                    <div style="font: 400 10.5px 'Public Sans', system-ui, sans-serif; color: #9a9aa0; margin-top: 2px;">{{ a.hist }}</div>
+                  </td>
+                  <td style="padding: 6px; border-bottom: 1px solid #f2f2ee; text-align: center; vertical-align: top;">
+                    <input value="{{ a.target }}" onChange="{{ a.setTarget }}" style="width: 52px; text-align: center; border: 1px solid #e8e8e3; border-radius: 7px; padding: 4px 3px; font: 500 12.5px 'Public Sans', system-ui, sans-serif; background: #fff;" />
+                  </td>
+                  <td style="padding: 6px; border-bottom: 1px solid #f2f2ee; text-align: center; vertical-align: top;">
+                    <input value="{{ a.admits }}" onChange="{{ a.setAdmits }}" style="width: 52px; text-align: center; border: 1px solid #e8e8e3; border-radius: 7px; padding: 4px 3px; font: 500 12.5px 'Public Sans', system-ui, sans-serif; background: #fff;" />
+                  </td>
+                  <td style="padding: 6px; border-bottom: 1px solid #f2f2ee; text-align: center; vertical-align: top;">
+                    <input value="{{ a.coming }}" onChange="{{ a.setComing }}" style="width: 52px; text-align: center; border: 1px solid #e8e8e3; border-radius: 7px; padding: 4px 3px; font: 500 12.5px 'Public Sans', system-ui, sans-serif; background: #fff;" />
+                  </td>
+                  <td style="padding: 6px; border-bottom: 1px solid #f2f2ee; text-align: center; vertical-align: top;">
+                    <input value="{{ a.final }}" onChange="{{ a.setFinal }}" style="width: 52px; text-align: center; border: 1px solid #e8e8e3; border-radius: 7px; padding: 4px 3px; font: 500 12.5px 'Public Sans', system-ui, sans-serif; background: #fff;" />
+                  </td>
+                  <td style="padding: 6px; border-bottom: 1px solid #f2f2ee; text-align: center; vertical-align: top;">
+                    <input value="{{ a.yieldVal }}" onChange="{{ a.setYield }}" style="width: 52px; text-align: center; border: 1px solid #e8e8e3; border-radius: 7px; padding: 4px 3px; font: 500 12.5px 'Public Sans', system-ui, sans-serif; background: #fff;" />
+                  </td>
+                  <td style="padding: 6px 0 6px 10px; border-bottom: 1px solid #f2f2ee; vertical-align: top;">
+                    <div style="font: 700 15px 'Public Sans', system-ui, sans-serif;">{{ a.projected }}</div>
+                    <div style="font: 400 10.5px 'Public Sans', system-ui, sans-serif; color: #8a8a90; margin-top: 1px;">{{ a.basis }}</div>
+                    <div style="font: 600 10.5px 'Public Sans', system-ui, sans-serif; color: {{ a.usedColor }}; margin-top: 2px;">{{ a.usedLabel }}</div>
+                  </td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+          <div style="font: 400 10.5px 'Public Sans', system-ui, sans-serif; color: #a0a0a6; line-height: 1.55; margin-top: 10px;">Rows are scoped to their entry term, so Fall 2026 numbers never carry into Fall 2027. Applications, admits and admit/coming for the 2026 cycle are preloaded from the 4/6/26 projections sheet; blended rates come from a single year of history, so treat them as looser.</div>
+        </div>
+      </sc-if>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
+      <sc-for list="{{ stats }}" as="s" hint-placeholder-count="5">
+        <div style="flex: 1; min-width: 132px; background: #fff; border: 1px solid #e4e4df; border-radius: 11px; padding: 12px 15px;">
+          <div style="font: 600 9.5px 'Public Sans', system-ui, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: #8a8a90;">{{ s.label }}</div>
+          <div style="font: 700 17px 'Public Sans', system-ui, sans-serif; margin-top: 3px;">{{ s.value }}</div>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="background: #fff; border: 1px solid #e4e4df; border-radius: 13px; padding: 18px 20px 20px; margin-bottom: 18px;">
+      <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px;">
+        <div>
+          <div style="font: 500 19px 'Newsreader', Georgia, serif;">100% online — {{ termLabel }}</div>
+          <div style="font: 400 11.5px 'Public Sans', system-ui, sans-serif; color: #7a7a80; margin-top: 3px;">Full-time (FT), part-time (ON) and advanced-standing (AS) cohorts.</div>
+        </div>
+        <div style="font: 600 11.5px 'Public Sans', system-ui, sans-serif; color: #6a6a70;">{{ olCount }}</div>
+      </div>
+      <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+          <tr>
+            <th style="text-align: left; font: 600 9.5px 'Public Sans', system-ui, sans-serif; letter-spacing: 0.09em; text-transform: uppercase; color: #8a8a90; padding: 0 8px 7px 0; border-bottom: 1px solid #e4e4df; width: 104px;">Course #</th>
+            <th style="text-align: left; font: 600 9.5px 'Public Sans', system-ui, sans-serif; letter-spacing: 0.09em; text-transform: uppercase; color: #8a8a90; padding: 0 8px 7px 0; border-bottom: 1px solid #e4e4df;">Course Name</th>
+            <th style="text-align: center; font: 600 9.5px 'Public Sans', system-ui, sans-serif; letter-spacing: 0.09em; text-transform: uppercase; color: #8a8a90; padding: 0 8px 7px; border-bottom: 1px solid #e4e4df; width: 60px;"># Credits</th>
+            <th style="text-align: center; font: 600 9.5px 'Public Sans', system-ui, sans-serif; letter-spacing: 0.09em; text-transform: uppercase; color: #8a8a90; padding: 0 8px 7px; border-bottom: 1px solid #e4e4df; width: 146px;"># of Sections</th>
+            <th style="text-align: left; font: 600 9.5px 'Public Sans', system-ui, sans-serif; letter-spacing: 0.09em; text-transform: uppercase; color: #8a8a90; padding: 0 0 7px 8px; border-bottom: 1px solid #e4e4df; width: 34%;">Cohorts</th>
+          </tr>
+        </thead>
+        <tbody>
+          <sc-for list="{{ olRows }}" as="r" hint-placeholder-count="12">
+            <tr>
+              <td style="padding: 7px 8px 7px 0; border-bottom: 1px solid #f2f2ee; font: 600 13px 'Public Sans', system-ui, sans-serif; vertical-align: top;">{{ r.num }}</td>
+              <td style="padding: 7px 8px 7px 0; border-bottom: 1px solid #f2f2ee; vertical-align: top;">
+                <div style="font: 500 13px 'Public Sans', system-ui, sans-serif;">{{ r.name }}</div>
+                <div style="font: 400 10.5px 'Public Sans', system-ui, sans-serif; color: #9a9aa0; margin-top: 2px;">{{ r.hint }}</div>
+              </td>
+              <td style="padding: 7px 8px; border-bottom: 1px solid #f2f2ee; font: 500 13px 'Public Sans', system-ui, sans-serif; text-align: center; vertical-align: top;">{{ r.cr }}</td>
+              <td style="padding: 5px 8px; border-bottom: 1px solid #f2f2ee; text-align: center; vertical-align: top;">
+                <div style="display: flex; align-items: center; justify-content: center; gap: 4px;">
+                  <input value="{{ r.sections }}" onChange="{{ r.setSections }}" style="width: 44px; text-align: center; border: 1px solid {{ r.secBorder }}; border-radius: 7px; padding: 4px 3px; font: 700 12.5px 'Public Sans', system-ui, sans-serif; background: {{ r.secBg }};" />
+                  <span style="font: 400 11px 'Public Sans', system-ui, sans-serif; color: #9a9aa0;">cap</span>
+                  <input value="{{ r.cap }}" onChange="{{ r.setCap }}" style="width: 44px; text-align: center; border: 1px solid #e8e8e3; border-radius: 7px; padding: 4px 3px; font: 500 12.5px 'Public Sans', system-ui, sans-serif; background: #fff;" />
+                </div>
+              </td>
+              <td style="padding: 5px 0 5px 8px; border-bottom: 1px solid #f2f2ee; vertical-align: top;">
+                <input value="{{ r.cohorts }}" onChange="{{ r.setCohorts }}" style="width: 100%; box-sizing: border-box; border: 1px solid {{ r.cohBorder }}; border-radius: 7px; padding: 5px 8px; font: 500 12px 'Public Sans', system-ui, sans-serif; background: {{ r.cohBg }};" />
+              </td>
+            </tr>
+          </sc-for>
+        </tbody>
+      </table>
+      <div style="padding: 18px 0 2px; font: 400 12.5px 'Public Sans', system-ui, sans-serif; color: #8a8a90; display: {{ olEmptyDisplay }};">No online demand yet — paste your report or enter headcounts above.</div>
+    </div>
+
+    <div style="background: #fff; border: 1px solid #e4e4df; border-radius: 13px; padding: 18px 20px 20px; margin-bottom: 18px;">
+      <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px;">
+        <div>
+          <div style="font: 500 19px 'Newsreader', Georgia, serif;">Blended (online courses) — {{ termLabel }}</div>
+          <div style="font: 400 11.5px 'Public Sans', system-ui, sans-serif; color: #7a7a80; margin-top: 3px;">Online-delivered courses for blended cohorts; in-person courses are scheduled separately.</div>
+        </div>
+        <div style="font: 600 11.5px 'Public Sans', system-ui, sans-serif; color: #6a6a70;">{{ blCount }}</div>
+      </div>
+      <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+          <tr>
+            <th style="text-align: left; font: 600 9.5px 'Public Sans', system-ui, sans-serif; letter-spacing: 0.09em; text-transform: uppercase; color: #8a8a90; padding: 0 8px 7px 0; border-bottom: 1px solid #e4e4df; width: 104px;">Course #</th>
+            <th style="text-align: left; font: 600 9.5px 'Public Sans', system-ui, sans-serif; letter-spacing: 0.09em; text-transform: uppercase; color: #8a8a90; padding: 0 8px 7px 0; border-bottom: 1px solid #e4e4df;">Course Name</th>
+            <th style="text-align: center; font: 600 9.5px 'Public Sans', system-ui, sans-serif; letter-spacing: 0.09em; text-transform: uppercase; color: #8a8a90; padding: 0 8px 7px; border-bottom: 1px solid #e4e4df; width: 60px;"># Credits</th>
+            <th style="text-align: center; font: 600 9.5px 'Public Sans', system-ui, sans-serif; letter-spacing: 0.09em; text-transform: uppercase; color: #8a8a90; padding: 0 8px 7px; border-bottom: 1px solid #e4e4df; width: 146px;"># of Sections</th>
+            <th style="text-align: left; font: 600 9.5px 'Public Sans', system-ui, sans-serif; letter-spacing: 0.09em; text-transform: uppercase; color: #8a8a90; padding: 0 0 7px 8px; border-bottom: 1px solid #e4e4df; width: 34%;">Cohorts</th>
+          </tr>
+        </thead>
+        <tbody>
+          <sc-for list="{{ blRows }}" as="r" hint-placeholder-count="6">
+            <tr>
+              <td style="padding: 7px 8px 7px 0; border-bottom: 1px solid #f2f2ee; font: 600 13px 'Public Sans', system-ui, sans-serif; vertical-align: top;">{{ r.num }}</td>
+              <td style="padding: 7px 8px 7px 0; border-bottom: 1px solid #f2f2ee; vertical-align: top;">
+                <div style="font: 500 13px 'Public Sans', system-ui, sans-serif;">{{ r.name }}</div>
+                <div style="font: 400 10.5px 'Public Sans', system-ui, sans-serif; color: #9a9aa0; margin-top: 2px;">{{ r.hint }}</div>
+              </td>
+              <td style="padding: 7px 8px; border-bottom: 1px solid #f2f2ee; font: 500 13px 'Public Sans', system-ui, sans-serif; text-align: center; vertical-align: top;">{{ r.cr }}</td>
+              <td style="padding: 5px 8px; border-bottom: 1px solid #f2f2ee; text-align: center; vertical-align: top;">
+                <div style="display: flex; align-items: center; justify-content: center; gap: 4px;">
+                  <input value="{{ r.sections }}" onChange="{{ r.setSections }}" style="width: 44px; text-align: center; border: 1px solid {{ r.secBorder }}; border-radius: 7px; padding: 4px 3px; font: 700 12.5px 'Public Sans', system-ui, sans-serif; background: {{ r.secBg }};" />
+                  <span style="font: 400 11px 'Public Sans', system-ui, sans-serif; color: #9a9aa0;">cap</span>
+                  <input value="{{ r.cap }}" onChange="{{ r.setCap }}" style="width: 44px; text-align: center; border: 1px solid #e8e8e3; border-radius: 7px; padding: 4px 3px; font: 500 12.5px 'Public Sans', system-ui, sans-serif; background: #fff;" />
+                </div>
+              </td>
+              <td style="padding: 5px 0 5px 8px; border-bottom: 1px solid #f2f2ee; vertical-align: top;">
+                <input value="{{ r.cohorts }}" onChange="{{ r.setCohorts }}" style="width: 100%; box-sizing: border-box; border: 1px solid {{ r.cohBorder }}; border-radius: 7px; padding: 5px 8px; font: 500 12px 'Public Sans', system-ui, sans-serif; background: {{ r.cohBg }};" />
+              </td>
+            </tr>
+          </sc-for>
+        </tbody>
+      </table>
+      <div style="padding: 18px 0 2px; font: 400 12.5px 'Public Sans', system-ui, sans-serif; color: #8a8a90; display: {{ blEmptyDisplay }};">No blended demand in this term.</div>
+    </div>
+
+    <div style="background: #fff; border: 1px solid #e4e4df; border-radius: 13px; padding: 18px 20px 20px; margin-bottom: 18px;">
+      <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 4px;">
+        <div style="font: 500 19px 'Newsreader', Georgia, serif;">Elective pool — {{ termLabel }}</div>
+        <div style="font: 600 11.5px 'Public Sans', system-ui, sans-serif; color: {{ poolColor }};">{{ poolStatus }}</div>
+      </div>
+      <div style="font: 400 11.5px 'Public Sans', system-ui, sans-serif; color: #7a7a80; line-height: 1.55; margin-bottom: 13px;">{{ poolNote }}</div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;">
+        <sc-for list="{{ poolBreak }}" as="b" hint-placeholder-count="3">
+          <div style="border: 1px solid #e8e8e3; background: #fbfbf9; border-radius: 9px; padding: 9px 13px; max-width: 400px;">
+            <div style="font: 600 9.5px 'Public Sans', system-ui, sans-serif; letter-spacing: 0.09em; text-transform: uppercase; color: #8a8a90;">{{ b.label }}</div>
+            <div style="font: 700 15px 'Public Sans', system-ui, sans-serif; margin-top: 2px;">{{ b.seats }}</div>
+            <div style="font: 400 10.5px 'Public Sans', system-ui, sans-serif; color: #8a8a90; margin-top: 2px; line-height: 1.45;">{{ b.from }}</div>
+          </div>
+        </sc-for>
+      </div>
+
+      <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+          <tr>
+            <th style="text-align: left; font: 600 9.5px 'Public Sans', system-ui, sans-serif; letter-spacing: 0.09em; text-transform: uppercase; color: #8a8a90; padding: 0 8px 7px 0; border-bottom: 1px solid #e4e4df; width: 104px;">Course #</th>
+            <th style="text-align: left; font: 600 9.5px 'Public Sans', system-ui, sans-serif; letter-spacing: 0.09em; text-transform: uppercase; color: #8a8a90; padding: 0 8px 7px 0; border-bottom: 1px solid #e4e4df;">Course Name</th>
+            <th style="text-align: center; font: 600 9.5px 'Public Sans', system-ui, sans-serif; letter-spacing: 0.09em; text-transform: uppercase; color: #8a8a90; padding: 0 8px 7px; border-bottom: 1px solid #e4e4df; width: 60px;"># Credits</th>
+            <th style="text-align: center; font: 600 9.5px 'Public Sans', system-ui, sans-serif; letter-spacing: 0.09em; text-transform: uppercase; color: #8a8a90; padding: 0 8px 7px; border-bottom: 1px solid #e4e4df; width: 146px;"># of Sections</th>
+            <th style="text-align: left; font: 600 9.5px 'Public Sans', system-ui, sans-serif; letter-spacing: 0.09em; text-transform: uppercase; color: #8a8a90; padding: 0 0 7px 8px; border-bottom: 1px solid #e4e4df; width: 26%;">Fulfills</th>
+          </tr>
+        </thead>
+        <tbody>
+          <sc-for list="{{ electives }}" as="e" hint-placeholder-count="11">
+            <tr style="background: {{ e.rowBg }};">
+              <td style="padding: 5px 8px 5px 0; border-bottom: 1px solid #f2f2ee; vertical-align: top;">
+                <input value="{{ e.num }}" onChange="{{ e.setNum }}" style="width: 92px; border: 1px solid #f0f0eb; border-radius: 7px; padding: 4px 6px; font: 600 12.5px 'Public Sans', system-ui, sans-serif; background: #fff;" />
+              </td>
+              <td style="padding: 5px 8px 5px 0; border-bottom: 1px solid #f2f2ee; vertical-align: top;">
+                <input value="{{ e.name }}" onChange="{{ e.setName }}" placeholder="course name" style="width: 100%; box-sizing: border-box; border: 1px solid #f0f0eb; border-radius: 7px; padding: 4px 7px; font: 500 12.5px 'Public Sans', system-ui, sans-serif; background: #fff;" />
+              </td>
+              <td style="padding: 5px 8px; border-bottom: 1px solid #f2f2ee; text-align: center; font: 500 13px 'Public Sans', system-ui, sans-serif; vertical-align: top;">3</td>
+              <td style="padding: 5px 8px; border-bottom: 1px solid #f2f2ee; text-align: center; vertical-align: top;">
+                <div style="display: flex; align-items: center; justify-content: center; gap: 4px;">
+                  <input value="{{ e.sections }}" onChange="{{ e.setSections }}" style="width: 44px; text-align: center; border: 1px solid {{ e.secBorder }}; border-radius: 7px; padding: 4px 3px; font: 700 12.5px 'Public Sans', system-ui, sans-serif; background: {{ e.secBg }};" />
+                  <span style="font: 400 11px 'Public Sans', system-ui, sans-serif; color: #9a9aa0;">cap</span>
+                  <input value="{{ e.cap }}" onChange="{{ e.setCap }}" style="width: 44px; text-align: center; border: 1px solid #e8e8e3; border-radius: 7px; padding: 4px 3px; font: 500 12.5px 'Public Sans', system-ui, sans-serif; background: #fff;" />
+                </div>
+              </td>
+              <td style="padding: 5px 0 5px 8px; border-bottom: 1px solid #f2f2ee; vertical-align: top;">
+                <select value="{{ e.fulfills }}" onChange="{{ e.setFulfills }}" style="width: 100%; box-sizing: border-box; border: 1px solid #f0f0eb; border-radius: 7px; padding: 4px 6px; font: 500 12px 'Public Sans', system-ui, sans-serif; background: #fff;">
+                  <sc-for list="{{ e.fulfillsOptions }}" as="f" hint-placeholder-count="5">
+                    <option value="{{ f.code }}">{{ f.label }}</option>
+                  </sc-for>
+                </select>
+                <div style="font: 600 10px 'Public Sans', system-ui, sans-serif; letter-spacing: 0.05em; text-transform: uppercase; color: #8a8a90; margin-top: 3px;">{{ e.slotLabel }}</div>
+                <div style="font: 700 11px 'Public Sans', system-ui, sans-serif; color: {{ e.certColor }}; margin-top: 1px;">{{ e.certLabel }}</div>
+              </td>
+            </tr>
+          </sc-for>
+        </tbody>
+      </table>
+      <div style="display: flex; flex-wrap: wrap; gap: 9px; margin-top: 12px;">
+        <button onClick="{{ addElective }}" style="cursor: pointer; border: 1px solid #e2e2df; background: #fff; color: #4a4a52; border-radius: 8px; padding: 8px 14px; font: 600 12px 'Public Sans', system-ui, sans-serif;" style-hover="background: #faf9f7;">+ Add course</button>
+        <button onClick="{{ autoElectives }}" style="cursor: pointer; border: 1px solid #e2e2df; background: #fff; color: #4a4a52; border-radius: 8px; padding: 8px 14px; font: 600 12px 'Public Sans', system-ui, sans-serif;" style-hover="background: #faf9f7;">Cover certificates first, then spread the rest</button>
+        <button onClick="{{ clearElectives }}" style="cursor: pointer; border: 1px solid #e2e2df; background: #fff; color: #8a8a90; border-radius: 8px; padding: 8px 14px; font: 600 12px 'Public Sans', system-ui, sans-serif;" style-hover="background: #faf9f7;">Clear sections</button>
+      </div>
+    </div>
+
+    <div style="background: #fff; border: 1px solid #e4e4df; border-radius: 13px; padding: 18px 20px 20px; margin-bottom: 18px;">
+      <div style="font: 500 19px 'Newsreader', Georgia, serif; margin-bottom: 4px;">Certificate coverage</div>
+      <div style="font: 400 11.5px 'Public Sans', system-ui, sans-serif; color: #7a7a80; line-height: 1.55; margin-bottom: 14px;">Certificate students fit their certificate courses into the same elective, APD and ACP slots as everyone else. This checks whether the slots they have left are enough — and whether what you're offering this term is a course they still need.</div>
+
+      <div style="padding: 18px; border: 1px dashed #dedeD8; border-radius: 10px; font: 400 12.5px 'Public Sans', system-ui, sans-serif; color: #8a8a90; display: {{ noCertsDisplay }};">No certificate students in this term's cohorts.</div>
+
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <sc-for list="{{ certs }}" as="c" hint-placeholder-count="0">
+          <div style="border: 1px solid {{ c.border }}; background: {{ c.bg }}; border-radius: 11px; padding: 14px 16px;">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+              <div style="display: flex; align-items: center; gap: 9px;">
+                <span style="font: 700 13px 'Public Sans', system-ui, sans-serif; padding: 3px 8px; border-radius: 6px; background: {{ c.chipBg }}; color: {{ c.chipFg }};">{{ c.code }}</span>
+                <input value="{{ c.name }}" onChange="{{ c.setName }}" placeholder="certificate name" style="border: 1px solid #eeeee9; border-radius: 6px; padding: 4px 7px; font: 500 13.5px 'Public Sans', system-ui, sans-serif; background: #fff; width: 250px;" />
+              </div>
+              <div style="font: 600 11.5px 'Public Sans', system-ui, sans-serif; color: {{ c.statusColor }};">{{ c.status }}</div>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 18px; margin-top: 11px;">
+              <div>
+                <div style="font: 600 9px 'Public Sans', system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #8a8a90;">Students</div>
+                <div style="font: 700 14px 'Public Sans', system-ui, sans-serif; margin-top: 2px;">{{ c.students }}</div>
+              </div>
+              <div>
+                <div style="font: 600 9px 'Public Sans', system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #8a8a90;">Terms left</div>
+                <div style="font: 700 14px 'Public Sans', system-ui, sans-serif; margin-top: 2px;">{{ c.termsLeft }}</div>
+              </div>
+              <div>
+                <div style="font: 600 9px 'Public Sans', system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #8a8a90;">Slots left per student</div>
+                <div style="font: 700 14px 'Public Sans', system-ui, sans-serif; margin-top: 2px;">{{ c.slotsLeftLabel }}</div>
+              </div>
+              <div>
+                <div style="font: 600 9px 'Public Sans', system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #8a8a90;">Slots open now</div>
+                <div style="font: 700 14px 'Public Sans', system-ui, sans-serif; margin-top: 2px;">{{ c.slotsNowLabel }}</div>
+              </div>
+              <div style="flex: 1; min-width: 160px;">
+                <div style="font: 600 9px 'Public Sans', system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #8a8a90;">Cohorts</div>
+                <div style="font: 500 12.5px 'Public Sans', system-ui, sans-serif; margin-top: 4px; line-height: 1.45;">{{ c.cohortLabel }}</div>
+              </div>
+            </div>
+
+            <div style="margin-top: 11px; padding: 10px 13px; border: 1px solid #e6b3ac; background: #fdf1ef; border-radius: 9px; display: {{ c.warnDisplay }};">
+              <div style="font: 700 11.5px 'Public Sans', system-ui, sans-serif; color: #b0261f; margin-bottom: 4px;">{{ c.warnTitle }}</div>
+              <div style="font: 500 11.5px 'Public Sans', system-ui, sans-serif; color: #6a4a44; line-height: 1.55;">{{ c.warnBody }}</div>
+            </div>
+
+            <div style="margin-top: 10px; font: 500 11.5px 'Public Sans', system-ui, sans-serif; color: #6a6a70; line-height: 1.5;">{{ c.reqSummary }}</div>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid #eeeee9;">
+        <div style="font: 600 10px 'Public Sans', system-ui, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: #8a8a90; margin-bottom: 8px;">Certificate requirements</div>
+        <div style="display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px;">
+          <sc-for list="{{ certReqRows }}" as="q" hint-placeholder-count="0">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 9px; padding: 6px 10px; border: 1px solid {{ q.border }}; background: #fff; border-radius: 8px;">
+              <span style="font: 700 11.5px 'Public Sans', system-ui, sans-serif; padding: 2px 7px; border-radius: 5px; background: {{ q.chipBg }}; color: {{ q.chipFg }};">{{ q.cert }}</span>
+              <span style="font: 700 11.5px 'Public Sans', system-ui, sans-serif; width: 86px;">{{ q.num }}</span>
+              <span style="flex: 1; min-width: 150px; font: 500 12px 'Public Sans', system-ui, sans-serif;">{{ q.name }}</span>
+              <span style="font: 600 9.5px 'Public Sans', system-ui, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: #8a8a90;">{{ q.slot }}</span>
+              <span style="font: 600 11px 'Public Sans', system-ui, sans-serif; color: {{ q.stateColor }};">{{ q.state }}</span>
+              <button onClick="{{ q.remove }}" style="cursor: pointer; border: none; background: none; color: #b0b0b6; font: 700 12px 'Public Sans', system-ui, sans-serif; padding: 0 2px;" style-hover="color: #b0261f;">✕</button>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">
+          <select value="{{ reqCert }}" onChange="{{ setReqCert }}" style="border: 1px solid #dedeD8; border-radius: 8px; padding: 7px 9px; font: 600 12px 'Public Sans', system-ui, sans-serif; background: #fff;">
+            <sc-for list="{{ certOptions }}" as="o" hint-placeholder-count="4">
+              <option value="{{ o.code }}">{{ o.code }}</option>
+            </sc-for>
+          </select>
+          <input value="{{ reqNum }}" onChange="{{ setReqNum }}" placeholder="19:912:567" style="width: 100px; border: 1px solid #dedeD8; border-radius: 8px; padding: 7px 9px; font: 600 12px 'Public Sans', system-ui, sans-serif;" />
+          <input value="{{ reqName }}" onChange="{{ setReqName }}" placeholder="course name" style="flex: 1; min-width: 200px; border: 1px solid #dedeD8; border-radius: 8px; padding: 7px 9px; font: 500 12px 'Public Sans', system-ui, sans-serif;" />
+          <select value="{{ reqSlot }}" onChange="{{ setReqSlot }}" style="border: 1px solid #dedeD8; border-radius: 8px; padding: 7px 9px; font: 500 12px 'Public Sans', system-ui, sans-serif; background: #fff;">
+            <option value="EL">General elective</option>
+            <option value="APD">APD requirement</option>
+            <option value="ACP">ACP requirement</option>
+          </select>
+          <button onClick="{{ addReq }}" style="cursor: pointer; border: none; background: #1a1a1a; color: #fff; border-radius: 8px; padding: 8px 14px; font: 600 12px 'Public Sans', system-ui, sans-serif;" style-hover="background: #333;">Add requirement</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="background: #fff; border: 1px solid #e4e4df; border-radius: 13px; padding: 18px 20px 20px;">
+      <div style="font: 500 19px 'Newsreader', Georgia, serif; margin-bottom: 4px;">Notes for the scheduler</div>
+      <div style="font: 400 11.5px 'Public Sans', system-ui, sans-serif; color: #7a7a80; margin-bottom: 10px;">Seminar meeting dates, synchronous sections, anything the grid can't say. These travel into the Word and Excel exports.</div>
+      <textarea value="{{ notes }}" onChange="{{ setNotes }}" placeholder="Blended Reflective Practice Seminar dates (on Zoom)&#10;Section 1 — Tuesdays, 6:00–9:00pm …" style="width: 100%; box-sizing: border-box; height: 110px; border: 1px solid #dedeD8; border-radius: 9px; padding: 10px 12px; font: 400 12.5px 'Public Sans', system-ui, sans-serif; color: #1a1a1a; resize: vertical; line-height: 1.6;"></textarea>
+    </div>
+
+    <div style="font: 400 10.5px 'Public Sans', system-ui, sans-serif; color: #a0a0a6; line-height: 1.6; margin-top: 16px;">Projected from each cohort's published Curriculum at a Glance. Sections are headcount ÷ seat cap, rounded up — edit any cell before exporting. Practicum courses carry no seat cap; their seminars do. Edited cells are outlined in red.</div>
+  </div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1520}}">
+class Component extends DCLogic {
+  KEY = 'msw-sched-proj-v3';
+
+  state = {
+    season: 'fall', year: 2027,
+    rosterText: '', rosterOpen: true,
+    inc: {}, counts: {}, ov: {}, elecOv: {}, elecExtra: [], elecMeta: {}, adm: {}, admOpen: false,
+    certMeta: {}, certReqs: {},
+    reqCert: '', reqNum: '', reqName: '', reqSlot: 'EL',
+    og: [], ogLabel: '', ogBase: '', ogBehind: '1', ogN: '',
+    clinPct: 85, notes: '', copied: false,
+  };
+
+  componentDidMount() {
+    try { const s = JSON.parse(localStorage.getItem(this.KEY) || 'null'); if (s) this.setState(s); } catch (e) {}
+  }
+
+  put(patch) {
+    this.setState(patch, () => {
+      const keys = ['season', 'year', 'rosterText', 'inc', 'counts', 'ov', 'elecOv', 'elecExtra', 'elecMeta', 'adm', 'certMeta', 'certReqs', 'og', 'clinPct', 'notes'];
+      const out = {}; keys.forEach(k => out[k] = this.state[k]);
+      try { localStorage.setItem(this.KEY, JSON.stringify(out)); } catch (e) {}
+    });
+  }
+
+  RANK = { spring: 0, summer: 1, fall: 2 };
+  ti(season, year) { return year * 3 + this.RANK[season]; }
+  fromTi(t) { return { year: Math.floor(t / 3), season: ['spring', 'summer', 'fall'][t % 3] }; }
+  capw(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  termTok(season, year) {
+    const p = { fall: 'F', spring: 'SP', summer: 'SU' }[season];
+    const yy = String(year).slice(2);
+    return season === 'fall' ? ['F' + yy, 'FA' + yy] : [p + yy];
+  }
+  tokMatches(text, season, year) {
+    if (!text) return false;
+    return this.termTok(season, year).some(t => new RegExp('(^|[^A-Z0-9])' + t + '([^0-9]|$)', 'i').test(text));
+  }
+
+  cat() {
+    return {
+      HBSE: { num: '19:912:502', name: 'HBSE', cr: 3, cap: 25 },
+      SWP: { num: '19:912:504', name: 'SWPS', cr: 3, cap: 25 },
+      DIV: { num: '19:912:506', name: 'Diversity & Oppression', cr: 3, cap: 25 },
+      PIF: { num: '19:912:500', name: 'Practice IFG', cr: 3, cap: 22 },
+      PCO: { num: '19:912:501', name: 'Practice OC', cr: 3, cap: 22 },
+      CAD: { num: '19:912:507', name: 'Clinical Assessment & Diagnosis', cr: 3, cap: 25 },
+      RES: { num: '19:912:505', name: 'Methods of SW Research', cr: 3, cap: 22 },
+      EVAL: { num: '19:913:587', name: 'Evaluation of SW Prac and Prog', cr: 3, cap: 22 },
+      SP1C: { num: '19:913:501', name: 'Clinical SW 1', cr: 3, cap: 22 },
+      SP1M: { num: '19:913:505', name: 'Management Practice Theory', cr: 3, cap: 22 },
+      SP2C: { num: '19:913:502', name: 'Clinical SW 2', cr: 3, cap: 22 },
+      SP2M: { num: '19:913:506', name: 'Program and Strategic Planning', cr: 3, cap: 22 },
+      LAB: { num: '19:912:511', name: 'Practicum Lab Seminar', cr: 1, cap: 25 },
+      REF: { num: '19:912:512', name: 'Reflective Practice Seminar', cr: 1, cap: 25 },
+      ASLAB: { num: '19:912:513', name: 'AS Practicum Lab Seminar', cr: 3, cap: 25 },
+    };
+  }
+
+  suffix(num) { return parseInt(String(num).split(':').pop(), 10) || 0; }
+
+  prac(n, cr) {
+    return { num: '19:914:59' + n, name: 'Practicum ' + n + (String(cr) === '2.5' ? '-2.5' : ''), cr: +cr, cap: 999 };
+  }
+
+  grids() {
+    const G = {
+      'FT|fall': [['HBSE', 'SWP', 'DIV'], ['PIF', 'EL', 'CAD', 'P1:1', 'LAB'], ['RES', 'EL', 'P2:1', 'REF'], ['PCO', 'EL', 'P3:2'], ['SP1', 'APD', 'EVAL', 'P4:3'], ['SP2', 'ACP', 'EL', 'P5:3']],
+      'FT|spring': [['HBSE', 'SWP', 'DIV'], ['PIF', 'EL', 'P1:1', 'LAB'], ['PCO', 'RES', 'CAD', 'P2:1', 'REF'], ['EL', 'EL', 'P3:2'], ['SP1', 'EVAL', 'ACP', 'P4:3'], ['SP2', 'APD', 'EL', 'P5:3']],
+      'FT|summer': [['HBSE', 'SWP', 'DIV'], ['PIF', 'CAD', 'LAB', 'P1:1'], ['PCO', 'RES', 'REF', 'P2:1', 'EL'], ['EL', 'EL', 'P3:2'], ['SP1', 'EVAL', 'EL', 'P4:3'], ['SP2', 'APD', 'ACP', 'P5:3']],
+      'ON|fall': [['HBSE', 'DIV'], ['SWP', 'CAD'], ['PIF', 'P1:1', 'LAB'], ['PCO', 'RES', 'P2:1', 'REF'], ['EL', 'EL', 'P3:2'], ['EVAL', 'P4:2'], ['SP1', 'EL', 'P5:2'], ['SP2', 'APD', 'P6:2'], ['ACP', 'EL']],
+      'ON|spring': [['HBSE', 'DIV'], ['SWP', 'CAD'], ['PIF', 'EL', 'LAB', 'P1:1'], ['PCO', 'RES', 'REF', 'P2:1'], ['EL', 'P3:2'], ['SP1', 'EVAL', 'P4:2'], ['SP2', 'APD', 'P5:2'], ['ACP', 'P6:2'], ['EL', 'EL']],
+      'ON|summer': [['HBSE', 'DIV'], ['SWP', 'CAD'], ['PIF', 'EL', 'LAB', 'P1:1'], ['RES', 'REF', 'P2:1'], ['PCO', 'EL', 'P3:2'], ['SP1', 'EL', 'P4:2'], ['EL', 'P5:2'], ['SP2', 'EVAL', 'P6:2'], ['ACP', 'APD']],
+      'BL|fall': [['HBSE', 'SWP'], ['PIF', 'DIV', 'P1:1', 'LAB'], ['CAD'], ['PCO', 'RES', 'P2:1', 'REF'], ['EL', 'EL', 'P3:2'], ['EVAL', 'P4:2'], ['SP1', 'APD', 'P5:2'], ['SP2', 'EL', 'P6:2'], ['ACP', 'EL']],
+      'AS|fall': [['SP1', 'CAD', 'ASLAB', 'P4:2'], ['SP2', 'APD', 'EL', 'P5:2'], ['ACP', 'EL', 'P6:2'], ['EVAL', 'EL', 'EL']],
+      'AS|summer': [['CAD', 'ACP', 'ASLAB'], ['SP1', 'EVAL', 'EL', 'P4:2'], ['SP2', 'EL', 'EL', 'P5:2'], ['APD', 'EL', 'P6:2']],
+    };
+    const C = {
+      'FT|fall|2024': [['HBSE', 'DIV', 'PIF', 'P1:2'], ['CAD', 'SWP', 'PCO', 'P2:2'], ['RES', 'EL', 'P3:2'], ['SP1', 'EVAL', 'EL', 'P4:3'], ['SP2', 'APD', 'EL', 'P5:3'], ['ACP', 'EL']],
+      'FT|spring|2025': [['HBSE', 'DIV', 'PIF', 'P1:1', 'LAB'], ['CAD', 'EL', 'P2:1', 'REF'], ['SWP', 'PCO', 'RES', 'P3:2'], ['SP1', 'ACP', 'EL', 'P4:3'], ['EVAL', 'EL', 'P5:3'], ['SP2', 'APD', 'EL']],
+      'ON|fall|2023': [['HBSE', 'DIV'], ['CAD', 'SWP'], ['PIF', 'P1:2'], ['PCO', 'RES', 'P2:2'], ['EL', 'EL', 'P3:2'], ['EVAL', 'P4:2'], ['SP1', 'EL', 'P5:2'], ['SP2', 'APD', 'P6:2'], ['ACP', 'EL']],
+      'ON|spring|2024': [['HBSE', 'DIV'], ['CAD', 'SWP'], ['PIF', 'EL', 'P1:2'], ['PCO', 'RES', 'P2:2'], ['EL', 'P3:2'], ['SP1', 'EVAL', 'P4:2'], ['SP2', 'APD', 'P5:2'], ['ACP', 'P6:2'], ['EL', 'EL']],
+      'ON|summer|2024': [['HBSE', 'DIV'], ['CAD', 'SWP'], ['PIF', 'EL', 'P1:1', 'LAB'], ['RES', 'P2:1', 'REF'], ['PCO', 'EL', 'P3:2'], ['SP1', 'EL', 'P4:2'], ['EL', 'P5:2'], ['SP2', 'EVAL', 'P6:2'], ['ACP', 'APD']],
+      'ON|fall|2024': [['HBSE', 'DIV'], ['CAD', 'PIF'], ['SWP', 'P1:1', 'LAB'], ['PCO', 'RES', 'P2:1'], ['EL', 'EL', 'P3:2', 'REF'], ['EVAL', 'SP1', 'P4:2'], ['SP2', 'EL', 'P5:2'], ['ACP', 'APD', 'P6:2'], ['EL']],
+      'ON|spring|2025': [['HBSE', 'DIV'], ['CAD', 'SWP'], ['PIF', 'EL', 'P1:1', 'LAB'], ['PCO', 'RES', 'P2:1', 'REF'], ['EL', 'P3:2'], ['SP1', 'EVAL', 'P4:2'], ['SP2', 'APD', 'P5:2'], ['ACP', 'EL', 'P6:2'], ['EL']],
+    };
+    return { G, C };
+  }
+
+  cohortStart(prefix, num) {
+    if (prefix === 'FT') return this.fromTi(this.ti('spring', 2025) + (num - 8));
+    if (prefix === 'ON') return this.fromTi(this.ti('fall', 2025) + (num - 37));
+    if (prefix === 'BL') return { season: 'fall', year: 2024 + (num - 12) };
+    if (prefix === 'AS') return { season: 'fall', year: 2024 + (num - 10) };
+    return null;
+  }
+
+  progName(prefix) {
+    return { FT: 'Full-time · 2-year, online', ON: 'Part-time · 3-year, online', BL: 'Blended · 3-year', AS: 'Advanced standing' }[prefix] || '';
+  }
+
+  gridFor(prefix, start) {
+    const { G, C } = this.grids();
+    return C[prefix + '|' + start.season + '|' + start.year] || G[prefix + '|' + start.season] || null;
+  }
+
+  normCohort(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return null;
+    // Offer rescinded — the student never enrolls, so they leave the projection entirely.
+    if (/(^|\b)RSC\b/i.test(s)) return { rescinded: true };
+    if (/^Cohort\s*(LOA|P|NR|M|NC|W|WD|ADM|DEF|DIS)\b/i.test(s)) {
+      // "Cohort LOA (SU27=B13)" — returning Summer 2027 and joining cohort BL13 when they do.
+      const m = s.match(/\(\s*([A-Z]{2})\s*(\d{2,4})\s*=\s*([A-Z]{1,3})?\s*(\d+)\s*\)/i);
+      if (m) {
+        const SEA = { su: 'summer', sm: 'summer', fa: 'fall', fl: 'fall', sp: 'spring', sr: 'spring', wi: 'spring' };
+        const PFX = { b: 'BL', bl: 'BL', o: 'ON', on: 'ON', f: 'FT', ft: 'FT', a: 'AS', as: 'AS', p: 'ON', pt: 'ON' };
+        const p = PFX[(m[3] || 'on').toLowerCase()] || (m[3] || 'ON').toUpperCase();
+        const season = SEA[m[1].toLowerCase()];
+        const yr = +m[2] < 100 ? 2000 + +m[2] : +m[2];
+        return { code: p + (+m[4]), pending: true, retTi: season ? this.ti(season, yr) : null, retLabel: season ? this.capw(season) + ' ' + yr : null };
+      }
+      return { code: null, label: s };
+    }
+    let m = s.match(/^AS\s*C?-?\s*(\d+)/i); if (m) return { code: 'AS' + +m[1] };
+    m = s.match(/^Blended\s*(\d+)/i); if (m) return { code: 'BL' + +m[1] };
+    m = s.match(/^FT\s*Cohort\s*(\d+)/i); if (m) return { code: 'FT' + +m[1] };
+    m = s.match(/^Cohort\s*(\d+)/i); if (m) return { code: 'ON' + +m[1] };
+    m = s.match(/^(ON|FT|AS|BL|PT)\s*-?(\d+)/i); if (m) { const p = m[1].toUpperCase(); return { code: (p === 'PT' ? 'ON' : p) + +m[2] }; }
+    return { code: null, label: s };
+  }
+
+  parseRoster() {
+    const lines = (this.state.rosterText || '').split(/\r?\n/).filter(l => l.trim());
+    const out = { rows: [], unknown: {}, headerFound: false, rescinded: 0 };
+    if (!lines.length) return out;
+    const split = l => (l.indexOf('\t') >= 0 ? l.split('\t') : l.split(/\s{2,}|,/));
+    const hdr = split(lines[0]).map(h => h.trim().toLowerCase());
+    const want = { cohort: 'academic cohort', program: 'academic program', nr: 'not registered', loa: 'loa', spec: 'specialization', cert: 'certificate' };
+    const idx = {};
+    Object.keys(want).forEach(k => { idx[k] = hdr.indexOf(want[k]); });
+    out.headerFound = idx.cohort >= 0;
+    (out.headerFound ? lines.slice(1) : lines).forEach(l => {
+      const f = split(l).map(x => x.trim());
+      const g = k => (idx[k] >= 0 ? (f[idx[k]] || '') : '');
+      let cohortRaw = g('cohort');
+      if (!out.headerFound) {
+        const hit = f.find(x => { const n = this.normCohort(x); return n && n.code; });
+        cohortRaw = hit || '';
+      }
+      const nc = this.normCohort(cohortRaw);
+      if (!nc) return;
+      if (nc.rescinded) { out.rescinded++; return; }
+      if (!nc.code) { const key = nc.label || '(blank)'; out.unknown[key] = (out.unknown[key] || 0) + 1; return; }
+      out.rows.push({
+        code: nc.code, pending: !!nc.pending, retTi: nc.retTi != null ? nc.retTi : null, retLabel: nc.retLabel || null,
+        program: (g('program') || '').toUpperCase(),
+        nr: g('nr'), loa: g('loa'), spec: g('spec'), cert: (g('cert') || '').toUpperCase(),
+      });
+    });
+    return out;
+  }
+
+  flagFor(r, season, year) {
+    if (this.tokMatches(r.loa, season, year)) return { key: 'loa', label: 'On an LOA for this term' };
+    if (this.tokMatches(r.nr, season, year)) {
+      return /\$/.test(r.nr) ? { key: 'nr$', label: 'Not registering — financial hold ($)' } : { key: 'nr', label: 'Not registering (NR)' };
+    }
+    if (r.pending) {
+      // A stated return term is authoritative: away until it arrives, then a normal member
+      // of the cohort they return into.
+      if (r.retTi != null) {
+        return this.ti(season, year) < r.retTi
+          ? { key: 'pending', label: 'On an LOA — returning ' + (r.retLabel || 'later') }
+          : null;
+      }
+      return { key: 'pending', label: 'Cohort LOA / pending — placed by return term' };
+    }
+    return null;
+  }
+
+  // Admissions history: [admits, admit/coming, final admit/coming] per year, from the Online MSW Yield sheet.
+  admHist() {
+    return {
+      'ON|fall': [[91, 68, 65], [98, 73, 68], [95, 70, 63]],
+      'FT|fall': [[126, 85, 75], [184, 126, 100], [170, 123, 96]],
+      'AS|fall': [[91, 70, 58], [110, 86, 76], [90, 71, 60]],
+      'ON|summer': [[32, 26, 23], [36, 28, 25], [32, 26, 19]],
+      'FT|summer': [[36, 34, 23], [59, 44, 35], [57, 46, 38]],
+      'ON|spring': [[71, 55, 47], [70, 57, 52], [66, 45, 40], [60, 46, 32]],
+      'FT|spring': [[49, 42, 34], [81, 65, 51], [106, 86, 68], [129, 84, 65]],
+      'BL|fall': [[73, 49, 52]],
+    };
+  }
+  admTargets() {
+    return { 'ON|fall': 60, 'FT|fall': 100, 'AS|fall': 75, 'BL|fall': 50, 'ON|summer': 25, 'FT|summer': 35, 'ON|spring': 40, 'FT|spring': 65 };
+  }
+  // In-cycle snapshot from the applications/projections sheet (4/6/26), keyed by entry term.
+  admCycle() {
+    return {
+      'ON|fall|2026': { apps: 88, admits: 47, coming: 35, target: 60 },
+      'FT|fall|2026': { apps: 225, admits: 93, coming: 54, target: 100 },
+      'AS|fall|2026': { apps: 95, admits: 35, coming: 16, target: 75 },
+      'BL|fall|2026': { apps: 118, admits: 66, coming: 48, target: 50 },
+      'ON|summer|2026': { apps: 48, admits: 29, coming: 18, target: 25 },
+      'FT|summer|2026': { apps: 159, admits: 79, coming: 48, target: 35 },
+    };
+  }
+  admKeyLabel(key) {
+    const [p, s] = key.split('|');
+    return this.capw(s) + ' ' + { FT: '2-year (FT)', ON: '3-year (PT)', AS: 'Adv. Standing', BL: 'Blended' }[p];
+  }
+  admRates(key) {
+    const h = this.admHist()[key] || [];
+    if (!h.length) return { yield: 0, coming: 0, years: 0 };
+    const y = h.reduce((a, r) => a + r[2] / r[0], 0) / h.length;
+    const c = h.reduce((a, r) => a + r[2] / r[1], 0) / h.length;
+    return { yield: y, coming: c, years: h.length };
+  }
+  // What admissions expects to enrol for a cohort that is still applying.
+  // key = prefix|season (history/rates); year scopes the live cycle numbers.
+  admProject(key, year) {
+    const ck = key + '|' + year;
+    const cyc = this.admCycle()[ck] || {};
+    const e = { ...cyc, ...(((this.state.adm || {})[ck]) || {}) };
+    const rates = this.admRates(key);
+    const num = v => (v === '' || v === undefined || v === null ? null : Math.max(0, parseFloat(v) || 0));
+    const target = num(e.target) !== null ? num(e.target) : (this.admTargets()[key] || null);
+    const yld = num(e.yield) !== null ? num(e.yield) / 100 : rates.yield;
+    const final = num(e.final), coming = num(e.coming), admits = num(e.admits);
+    if (final !== null) return { n: Math.round(final), basis: 'final admit/coming' };
+    if (coming !== null && rates.coming) return { n: Math.round(coming * rates.coming), basis: 'admit/coming × ' + Math.round(rates.coming * 100) + '% (melt-adjusted)' };
+    if (admits !== null && yld) return { n: Math.round(admits * yld), basis: 'admits × ' + Math.round(yld * 100) + '% yield' };
+    if (target !== null) return { n: Math.round(target), basis: 'enrollment target' };
+    return { n: 0, basis: '' };
+  }
+  currentTi() {
+    const d = new Date(), m = d.getMonth();
+    const season = m <= 3 ? 'spring' : (m <= 7 ? 'summer' : 'fall');
+    return this.ti(season, d.getFullYear());
+  }
+
+  // level: 'advanced' fills an advanced elective slot (specialized phase).
+  // from/to bound the terms a course is actually offered in.
+  defaultElectives() {
+    return [
+      { num: '19:912:503', name: 'Social Work with Latinos' },
+      { num: '19:912:529', name: 'Adolescence: Risk & Resiliency' },
+      { num: '19:912:530', name: 'Solution Focused Therapy', fulfills: 'ADV' },
+      { num: '19:912:541', name: 'Fundraising and Marketing', fulfills: 'APD-MAP' },
+      { num: '19:912:543', name: 'Social Work with Immigrants & Refugees', to: ['fall', 2026] },
+      { num: '19:912:543', name: 'Motivational Interviewing and Trauma-Informed Practice', from: ['spring', 2027] },
+      { num: '19:912:544', name: 'Poverty, Inequality, Discrimination & Public Policy' },
+      { num: '19:912:547', name: 'SW with Loss Across the Lifespan' },
+      { num: '19:912:562', name: 'Chronic Illness and Disabilities' },
+      { num: '19:912:564', name: 'Gender, Women, Int SJ' },
+      { num: '19:912:567', name: 'Violence and Abuse in Childhood' },
+      { num: '19:912:572', name: 'Aging Services' },
+    ].filter(e => {
+      const t = this.ti(this.state.season, +this.state.year || 0);
+      if (e.from && t < this.ti(e.from[0], e.from[1])) return false;
+      if (e.to && t > this.ti(e.to[0], e.to[1])) return false;
+      return true;
+    });
+  }
+
+  certName(code) {
+    const m = this.state.certMeta || {};
+    if (m[code] !== undefined) return m[code];
+    return { 'C-IVT': 'Interpersonal Violence & Trauma', 'CHAP': 'Child & Adolescent Practice', 'LISTA': 'Latino Initiative (LISTA)', 'A&H': 'Aging & Health' }[code] || '';
+  }
+
+  certColors(code) {
+    return { 'C-IVT': ['#eef2fb', '#3a5a9c'], 'CHAP': ['#f3f0fb', '#6a3ea8'], 'LISTA': ['#fdf2f4', '#CC0033'], 'A&H': ['#eef5f8', '#245a75'] }[code] || ['#f4f4f1', '#5a5a60'];
+  }
+
+  build() {
+    const season = this.state.season, year = +this.state.year || 0;
+    const target = this.ti(season, year);
+    const roster = this.parseRoster();
+    const cat = this.cat();
+    const clin = Math.min(100, Math.max(0, parseInt(this.state.clinPct, 10) || 0)) / 100;
+
+    const agg = {}, flags = {}, certTotals = {};
+    roster.rows.forEach(r => {
+      const f = this.flagFor(r, season, year);
+      if (f) {
+        flags[f.key] = flags[f.key] || { label: f.label, count: 0 };
+        flags[f.key].count++;
+        if (!this.state.inc[f.key]) return;
+      }
+      const a = agg[r.code] = agg[r.code] || { n: 0, csw: 0, map: 0, undecl: 0, certs: {} };
+      a.n++;
+      if (/^CSW/i.test(r.spec)) a.csw++;
+      else if (/^MAP/i.test(r.spec)) a.map++;
+      else a.undecl++;
+      if (r.cert) {
+        a.certs[r.cert] = (a.certs[r.cert] || 0) + 1;
+        certTotals[r.cert] = (certTotals[r.cert] || 0) + 1;
+      }
+    });
+
+    const groups = [];
+    [['FT', 1, 32], ['ON', 25, 62], ['BL', 8, 26], ['AS', 8, 24]].forEach(([prefix, lo, hi]) => {
+      for (let n = lo; n <= hi; n++) {
+        const start = this.cohortStart(prefix, n);
+        if (!start) continue;
+        const grid = this.gridFor(prefix, start);
+        if (!grid) continue;
+        const off = target - this.ti(start.season, start.year);
+        if (off < 0 || off >= grid.length) continue;
+        const code = prefix + n, a = agg[code];
+        const manual = this.state.counts[code];
+        const useManual = manual !== undefined && manual !== '';
+        // A cohort that hasn't started yet and isn't in the report is still applying:
+        // fall back to the admissions projection for its program and entry season.
+        const admKey = prefix + '|' + start.season;
+        // Still applying = the entry term hasn't arrived yet. The report only holds early
+        // admits (status 1) for these cohorts, so it is a floor, not the headcount.
+        const stillApplying = !useManual && this.ti(start.season, start.year) >= this.currentTi() && !!this.admHist()[admKey];
+        const proj = stillApplying ? this.admProject(admKey, start.year) : null;
+        const reported = a ? a.n : 0;
+        const admN = proj ? Math.max(reported, proj.n) : 0;
+        groups.push({
+          code, label: code, prefix, num: n, start, grid, off, tokens: grid[off],
+          n: useManual ? Math.max(0, parseInt(manual, 10) || 0) : (proj ? admN : reported),
+          src: useManual ? 'manual' : (proj ? 'admissions' : (a ? 'report' : 'none')),
+          admBasis: proj ? (proj.basis + (reported > 0 ? (admN > proj.n ? ' · report already higher' : ' · ' + reported + ' already admitted') : '')) : '',
+          admKey, admYear: start.year,
+          agg: a, deliv: prefix === 'BL' ? 'BL' : 'OL',
+        });
+      }
+    });
+
+    (this.state.og || []).forEach((g, i) => {
+      const m = String(g.base || '').match(/^([A-Z]{2})(\d+)$/);
+      if (!m) return;
+      const prefix = m[1], num = +m[2];
+      const start = this.cohortStart(prefix, num);
+      if (!start) return;
+      const grid = this.gridFor(prefix, start);
+      if (!grid) return;
+      const off = target - this.ti(start.season, start.year) - (parseInt(g.behind, 10) || 0);
+      if (off < 0 || off >= grid.length) return;
+      groups.push({ code: g.label || g.base + '*', label: g.label || g.base + '*', prefix, num, start, grid, off, tokens: grid[off], n: parseInt(g.n, 10) || 0, src: 'manual', manualGroup: true, ogIdx: i, deliv: prefix === 'BL' ? 'BL' : 'OL' });
+    });
+
+    const rows = {}, pool = { EL: 0, APD: 0, ACP: 0, from: { EL: [], APD: [], ACP: [] }, cohorts: [] };
+    const add = (deliv, meta, count, tag, sortA, sortB) => {
+      if (count <= 0) return;
+      const key = meta.num + '|' + meta.cr;
+      const r = rows[deliv] = rows[deliv] || {};
+      const row = r[key] = r[key] || { num: meta.num, name: meta.name, cr: meta.cr, cap: meta.cap, demand: 0, tags: [], sortA, sortB };
+      row.demand += count;
+      if (tag && row.tags.indexOf(tag) < 0) row.tags.push(tag);
+    };
+
+    groups.forEach(g => {
+      if (g.n <= 0) return;
+      (g.tokens || []).forEach(tok => {
+        const pm = tok.match(/^P(\d)(?::([\d.]+))?$/);
+        if (pm) { const p = this.prac(pm[1], pm[2] || '2'); add(g.deliv, p, g.n, g.label, 3, +pm[1]); return; }
+        if (tok === 'EL' || tok === 'APD' || tok === 'ACP') {
+          pool[tok] += g.n;
+          if (pool.from[tok].indexOf(g.label) < 0) pool.from[tok].push(g.label);
+          if (pool.cohorts.indexOf(g.label) < 0) pool.cohorts.push(g.label);
+          return;
+        }
+        if (tok === 'SP1' || tok === 'SP2') {
+          const c = cat[tok === 'SP1' ? 'SP1C' : 'SP2C'], m = cat[tok === 'SP1' ? 'SP1M' : 'SP2M'];
+          let nc, nm;
+          if (g.agg && g.src === 'report' && (g.agg.csw + g.agg.map) > 0) { nc = g.agg.csw + Math.round(g.agg.undecl * clin); nm = g.n - nc; }
+          else { nc = Math.round(g.n * clin); nm = g.n - nc; }
+          add(g.deliv, c, nc, g.label + ' (CSW)', 1, this.suffix(c.num));
+          add(g.deliv, m, nm, g.label + ' (MAP)', 1, this.suffix(m.num));
+          return;
+        }
+        const e = cat[tok];
+        if (!e) return;
+        const sem = tok === 'LAB' || tok === 'REF' || tok === 'ASLAB';
+        add(g.deliv, e, g.n, g.label, sem ? 2 : 1, this.suffix(e.num));
+      });
+    });
+
+    const certs = Object.keys(certTotals).map(code => {
+      let students = 0, now = { EL: 0, APD: 0, ACP: 0 }, left = { EL: 0, APD: 0, ACP: 0 }, termsLeft = 0, cohorts = [];
+      groups.forEach(g => {
+        const c = g.agg && g.agg.certs ? (g.agg.certs[code] || 0) : 0;
+        if (!c || g.n <= 0) return;
+        const share = Math.min(c, g.n);
+        students += share;
+        cohorts.push(g.label + ' (' + share + ')');
+        g.tokens.forEach(t => { if (now[t] !== undefined) now[t] += share; });
+        for (let i = g.off; i < g.grid.length; i++) g.grid[i].forEach(t => { if (left[t] !== undefined) left[t] += share; });
+        termsLeft = Math.max(termsLeft, g.grid.length - g.off);
+      });
+      return { code, students, now, left, termsLeft, cohorts, reqs: this.state.certReqs[code] || [] };
+    }).filter(c => c.students > 0);
+
+    return { groups, rows, pool, roster, flags, certs };
+  }
+
+  // ---- file writers (stored-entry zip, no deps) ----
+  crcTable() {
+    if (this._crc) return this._crc;
+    const t = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[i] = c >>> 0; }
+    this._crc = t; return t;
+  }
+  crc32(bytes) {
+    const t = this.crcTable();
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) c = t[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  zip(files) {
+    const enc = new TextEncoder();
+    const parts = [], central = [];
+    let offset = 0;
+    files.forEach(f => {
+      const nameB = enc.encode(f.name), dataB = enc.encode(f.data);
+      const crc = this.crc32(dataB);
+      const lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0, true);
+      lh.setUint16(8, 0, true); lh.setUint16(10, 0, true); lh.setUint16(12, 0, true);
+      lh.setUint32(14, crc, true); lh.setUint32(18, dataB.length, true); lh.setUint32(22, dataB.length, true);
+      lh.setUint16(26, nameB.length, true); lh.setUint16(28, 0, true);
+      parts.push(new Uint8Array(lh.buffer), nameB, dataB);
+      const cd = new DataView(new ArrayBuffer(46));
+      cd.setUint32(0, 0x02014b50, true); cd.setUint16(4, 20, true); cd.setUint16(6, 20, true);
+      cd.setUint16(8, 0, true); cd.setUint16(10, 0, true); cd.setUint16(12, 0, true); cd.setUint16(14, 0, true);
+      cd.setUint32(16, crc, true); cd.setUint32(20, dataB.length, true); cd.setUint32(24, dataB.length, true);
+      cd.setUint16(28, nameB.length, true); cd.setUint16(30, 0, true); cd.setUint16(32, 0, true);
+      cd.setUint16(34, 0, true); cd.setUint16(36, 0, true); cd.setUint32(38, 0, true);
+      cd.setUint32(42, offset, true);
+      central.push(new Uint8Array(cd.buffer), nameB);
+      offset += 30 + nameB.length + dataB.length;
+    });
+    const cdSize = central.reduce((a, b) => a + b.length, 0);
+    const eocd = new DataView(new ArrayBuffer(22));
+    eocd.setUint32(0, 0x06054b50, true); eocd.setUint16(8, files.length, true); eocd.setUint16(10, files.length, true);
+    eocd.setUint32(12, cdSize, true); eocd.setUint32(16, offset, true);
+    return new Blob(parts.concat(central, [new Uint8Array(eocd.buffer)]), { type: 'application/octet-stream' });
+  }
+  xesc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  download(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1500);
+  }
+
+  exportBlocks(v) {
+    const blocks = [];
+    const cols = ['Course #', 'Course Name', '# Credits', '# of Sections', 'Cohorts'];
+    const mk = (title, rows) => ({ title, cols, rows: rows.map(r => [r.num, r.name, String(r.cr), r.sections + ' (cap=' + r.cap + ')', r.cohorts]) });
+    if (v.olRows.length) blocks.push(mk('100% online ' + v.termLabel, v.olRows));
+    if (v.blRows.length) blocks.push(mk('Blended (online courses) – ' + v.termLabel, v.blRows));
+    const run = v.electives.filter(e => (parseFloat(e.sections) || 0) > 0);
+    if (run.length) blocks.push({ title: 'Electives – ' + v.termLabel, cols, rows: run.map(e => [e.num, e.name, '3', e.sections + ' (cap=' + e.cap + ')', e.certLabel || v.poolCohorts]) });
+    return blocks;
+  }
+
+  docx(v) {
+    const E = s => this.xesc(s);
+    const cell = (t, bold, w) => '<w:tc><w:tcPr><w:tcW w:w="' + w + '" w:type="dxa"/></w:tcPr><w:p><w:pPr><w:spacing w:after="0"/></w:pPr><w:r>' + (bold ? '<w:rPr><w:b/></w:rPr>' : '') + '<w:t xml:space="preserve">' + E(t) + '</w:t></w:r></w:p></w:tc>';
+    const widths = [1500, 3800, 900, 1600, 3000];
+    const table = b => {
+      const rows = [b.cols.map((c, i) => cell(c, true, widths[i])).join('')]
+        .concat(b.rows.map(r => r.map((c, i) => cell(c, false, widths[i])).join('')));
+      return '<w:tbl><w:tblPr><w:tblW w:w="10800" w:type="dxa"/><w:tblBorders>'
+        + ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(s => '<w:' + s + ' w:val="single" w:sz="6" w:space="0" w:color="999999"/>').join('')
+        + '</w:tblBorders></w:tblPr>' + rows.map(r => '<w:tr>' + r + '</w:tr>').join('') + '</w:tbl>';
+    };
+    const para = (t, sz, bold) => '<w:p><w:pPr><w:spacing w:before="240" w:after="120"/></w:pPr><w:r><w:rPr>' + (bold ? '<w:b/>' : '') + '<w:sz w:val="' + sz + '"/></w:rPr><w:t xml:space="preserve">' + E(t) + '</w:t></w:r></w:p>';
+    let body = '';
+    this.exportBlocks(v).forEach(b => { body += para(b.title, 26, true) + table(b); });
+    if (this.state.notes) {
+      body += para('Notes', 26, true);
+      String(this.state.notes).split(/\r?\n/).forEach(l => { body += '<w:p><w:pPr><w:spacing w:after="60"/></w:pPr><w:r><w:t xml:space="preserve">' + E(l) + '</w:t></w:r></w:p>'; });
+    }
+    const doc = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + body + '<w:sectPr><w:pgSz w:w="15840" w:h="12240" w:orient="landscape"/><w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720"/></w:sectPr></w:body></w:document>';
+    const files = [
+      { name: '[Content_Types].xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>' },
+      { name: '_rels/.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>' },
+      { name: 'word/document.xml', data: doc },
+    ];
+    return this.zip(files);
+  }
+
+  xlsx(v) {
+    const E = s => this.xesc(s);
+    const colLetter = i => String.fromCharCode(65 + i);
+    const lines = [];
+    this.exportBlocks(v).forEach(b => {
+      lines.push([b.title]);
+      lines.push(b.cols);
+      b.rows.forEach(r => lines.push(r));
+      lines.push([]);
+    });
+    if (this.state.notes) { lines.push(['Notes']); String(this.state.notes).split(/\r?\n/).forEach(l => lines.push([l])); }
+    const rowsXml = lines.map((cells, ri) => {
+      const cs = cells.map((val, ci) => {
+        const ref = colLetter(ci) + (ri + 1);
+        if (val === '' || val == null) return '';
+        if (/^-?\d+(\.\d+)?$/.test(String(val))) return '<c r="' + ref + '"><v>' + val + '</v></c>';
+        return '<c r="' + ref + '" t="inlineStr"><is><t xml:space="preserve">' + E(val) + '</t></is></c>';
+      }).join('');
+      return '<row r="' + (ri + 1) + '">' + cs + '</row>';
+    }).join('');
+    const sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="15"/><col min="2" max="2" width="46"/><col min="3" max="3" width="10"/><col min="4" max="4" width="16"/><col min="5" max="5" width="42"/></cols><sheetData>' + rowsXml + '</sheetData></worksheet>';
+    const files = [
+      { name: '[Content_Types].xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>' },
+      { name: '_rels/.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
+      { name: 'xl/workbook.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Projections" sheetId="1" r:id="rId1"/></sheets></workbook>' },
+      { name: 'xl/_rels/workbook.xml.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>' },
+      { name: 'xl/worksheets/sheet1.xml', data: sheet },
+    ];
+    return this.zip(files);
+  }
+
+  tsvOut(v) {
+    const lines = [];
+    this.exportBlocks(v).forEach(b => {
+      lines.push(b.title);
+      lines.push(b.cols.join('\t'));
+      b.rows.forEach(r => lines.push(r.join('\t')));
+      lines.push('');
+    });
+    if (this.state.notes) { lines.push('Notes'); lines.push(this.state.notes); }
+    return lines.join('\n');
+  }
+
+  renderVals() {
+    const b = this.build();
+    const season = this.state.season, year = +this.state.year || 0;
+    const termLabel = this.capw(season) + ' ' + year;
+    const ovKey = season + '|' + year;
+    const ov = this.state.ov[ovKey] || {};
+    const elecOv = this.state.elecOv[ovKey] || {};
+
+    const setOv = (key, field, value) => {
+      const all = { ...this.state.ov };
+      all[ovKey] = { ...(all[ovKey] || {}) };
+      all[ovKey][key] = { ...(all[ovKey][key] || {}), [field]: value };
+      this.put({ ov: all, copied: false });
+    };
+    const setElec = (num, field, value) => {
+      const all = { ...this.state.elecOv };
+      all[ovKey] = { ...(all[ovKey] || {}) };
+      all[ovKey][num] = { ...(all[ovKey][num] || {}), [field]: value };
+      this.put({ elecOv: all, copied: false });
+    };
+
+    const mkRows = deliv => {
+      const src = b.rows[deliv] || {};
+      return Object.keys(src).map(k => {
+        const r = src[k], o = ov[deliv + '|' + k] || {};
+        const cap = o.cap !== undefined && o.cap !== '' ? Math.max(1, parseInt(o.cap, 10) || 1) : r.cap;
+        const auto = cap >= 999 ? 1 : Math.max(1, Math.ceil(r.demand / cap));
+        const sections = o.sections !== undefined && o.sections !== '' ? o.sections : auto;
+        const edited = o.sections !== undefined && String(o.sections) !== String(auto);
+        return {
+          num: r.num, name: r.name, cr: r.cr, cap, sections,
+          cohorts: o.cohorts !== undefined ? o.cohorts : r.tags.join(', '),
+          hint: r.demand + ' students' + (cap >= 999 ? ' · no seat cap' : ' ÷ ' + cap),
+          secBorder: edited ? '#CC0033' : '#e8e8e3', secBg: edited ? '#fff5f7' : '#fff',
+          cohBorder: o.cohorts !== undefined ? '#CC0033' : '#f0f0eb', cohBg: o.cohorts !== undefined ? '#fff5f7' : '#fff',
+          setSections: e => setOv(deliv + '|' + k, 'sections', e.target.value),
+          setCap: e => setOv(deliv + '|' + k, 'cap', e.target.value),
+          setCohorts: e => setOv(deliv + '|' + k, 'cohorts', e.target.value),
+          sortA: r.sortA, sortB: r.sortB,
+        };
+      }).sort((x, y) => x.sortA - y.sortA || x.sortB - y.sortB);
+    };
+
+    const olRows = mkRows('OL'), blRows = mkRows('BL');
+    const secTotal = rs => rs.reduce((a, r) => a + (parseFloat(r.sections) || 0), 0);
+
+    // Requirements are matched on the numeric suffix, so a requirement stored as "567"
+    // still matches the catalog course 19:912:567 (and vice versa).
+    const certReqIndex = {};
+    Object.keys(this.state.certReqs || {}).forEach(code => {
+      (this.state.certReqs[code] || []).forEach(q => {
+        const k = this.suffix(q.num);
+        const e = certReqIndex[k] = certReqIndex[k] || { slots: {}, certs: [], name: q.name };
+        e.slots[q.slot || 'EL'] = true;
+        if (e.certs.indexOf(code) < 0) e.certs.push(code);
+        if (!e.name && q.name) e.name = q.name;
+      });
+    });
+    const seen = {}, catalog = [];
+    this.defaultElectives().concat(this.state.elecExtra || []).forEach(e => {
+      const k = this.suffix(e.num);
+      if (!seen[k]) { seen[k] = true; catalog.push({ ...e }); }
+    });
+    Object.keys(certReqIndex).forEach(k => {
+      if (seen[k]) return;
+      seen[k] = true;
+      catalog.push({ num: '19:912:' + k, name: certReqIndex[k].name || 'Certificate-required course ' + k });
+    });
+
+    const FULFILLS = [
+      { code: 'EL', label: 'General elective' },
+      { code: 'ADV', label: 'Advanced elective' },
+      { code: 'APD-CSW', label: 'APD — clinical' },
+      { code: 'APD-MAP', label: 'APD — management' },
+      { code: 'ACP', label: 'ACP — policy' },
+    ];
+    const fulfillsOf = e => (this.state.elecMeta || {})[e.num] || e.fulfills || 'EL';
+    const electives = catalog.map(e => {
+      const o = elecOv[e.num] || {};
+      const cap = o.cap !== undefined && o.cap !== '' ? Math.max(1, parseInt(o.cap, 10) || 1) : 25;
+      const sections = o.sections !== undefined ? o.sections : 0;
+      const ci = certReqIndex[this.suffix(e.num)];
+      const running = (parseFloat(sections) || 0) > 0;
+      const ful = fulfillsOf(e);
+      return {
+        num: o.num !== undefined ? o.num : e.num,
+        name: o.name !== undefined ? o.name : e.name,
+        cap, sections,
+        fulfills: ful,
+        fulfillsOptions: FULFILLS,
+        setFulfills: ev => { const m = { ...(this.state.elecMeta || {}) }; m[e.num] = ev.target.value; this.put({ elecMeta: m, copied: false }); },
+        slotLabel: ci ? 'certificate: ' + Object.keys(ci.slots).join(' / ') : '',
+        certLabel: ci ? 'required by ' + ci.certs.join(', ') : '',
+        certColor: ci ? this.certColors(ci.certs[0])[1] : '#9a9aa0',
+        rowBg: ci && !running ? '#fffaf6' : '#fff',
+        secBorder: running ? '#CC0033' : '#e8e8e3', secBg: running ? '#fff5f7' : '#fff',
+        setNum: ev => setElec(e.num, 'num', ev.target.value),
+        setName: ev => setElec(e.num, 'name', ev.target.value),
+        setSections: ev => setElec(e.num, 'sections', ev.target.value),
+        setCap: ev => setElec(e.num, 'cap', ev.target.value),
+        _num: e.num,
+      };
+    });
+    const offered = {};
+    electives.forEach(e => { if ((parseFloat(e.sections) || 0) > 0) offered[this.suffix(e._num)] = true; });
+    const elecSeats = electives.reduce((a, e) => a + (parseFloat(e.sections) || 0) * e.cap, 0);
+    const poolTotal = b.pool.EL + b.pool.APD + b.pool.ACP;
+    // Seats planned by the slot each course can fill. An APD course also counts as an
+    // advanced elective, so it serves general elective demand in specialized terms.
+    const seatsBy = { EL: 0, APD: 0, ACP: 0 };
+    electives.forEach(e => {
+      const seats = (parseFloat(e.sections) || 0) * e.cap;
+      if (!seats) return;
+      if (e.fulfills === 'ACP') seatsBy.ACP += seats;
+      else if (e.fulfills === 'APD-CSW' || e.fulfills === 'APD-MAP') { seatsBy.APD += seats; seatsBy.EL += seats; }
+      else seatsBy.EL += seats;
+    });
+
+    const certs = b.certs.map(c => {
+      const per = s => Math.floor((c.left[s] || 0) / Math.max(1, c.students));
+      const shortfall = ['EL', 'APD', 'ACP'].map(slot => ({ slot, need: c.reqs.filter(q => (q.slot || 'EL') === slot).length, have: per(slot) })).filter(x => x.need > x.have);
+      const missNow = c.reqs.filter(q => !offered[this.suffix(q.num)] && (c.now[q.slot || 'EL'] || 0) > 0);
+      const cc = this.certColors(c.code);
+      const risk = shortfall.length > 0, gap = missNow.length > 0;
+      const scheduled = c.reqs.filter(q => offered[this.suffix(q.num)]).length;
+      const slotOpenNow = c.reqs.some(q => (c.now[q.slot || 'EL'] || 0) > 0);
+      const label = c.reqs.length === 0 ? 'no requirements recorded'
+        : (risk ? 'at risk'
+        : (gap ? 'required course not offered'
+        : (scheduled > 0 ? 'covered this term'
+        : (slotOpenNow ? 'required course not offered' : 'on track — nothing due this term'))));
+      const labelColor = c.reqs.length === 0 ? '#8a8a90'
+        : (risk ? '#b0261f' : (gap ? '#b0561f' : (scheduled > 0 ? '#2e7d5b' : '#6a6a70')));
+      return {
+        code: c.code, name: this.certName(c.code), students: c.students, termsLeft: c.termsLeft,
+        chipBg: cc[0], chipFg: cc[1],
+        slotsLeftLabel: 'EL ' + per('EL') + ' · APD ' + per('APD') + ' · ACP ' + per('ACP'),
+        slotsNowLabel: 'EL ' + c.now.EL + ' · APD ' + c.now.APD + ' · ACP ' + c.now.ACP,
+        cohortLabel: c.cohorts.join(', ') || '—',
+        border: risk ? '#e6b3ac' : (gap ? '#f0d3bf' : '#e8e8e3'),
+        bg: risk ? '#fdf7f6' : (gap ? '#fefaf6' : '#fbfbf9'),
+        status: label,
+        statusColor: labelColor,
+        warnDisplay: (risk || gap) ? 'block' : 'none',
+        warnTitle: risk ? 'Not enough slots left to finish the certificate' : 'Required course not on the schedule',
+        warnBody: risk
+          ? shortfall.map(x => x.need + ' ' + x.slot + ' course(s) required, only ' + x.have + ' ' + x.slot + ' slot(s) left per student').join('; ') + '. These students cannot finish on time unless a course is added, substituted, or the plan changes.'
+          : missNow.map(q => q.num + ' ' + q.name).join(', ') + ' — a matching slot is open in ' + termLabel + ' but the course has no sections. Give it at least one, or they lose a term.',
+        reqSummary: c.reqs.length === 0
+          ? 'No required courses recorded for this certificate yet — add them below so coverage can be checked.'
+          : scheduled + ' of ' + c.reqs.length + ' required courses scheduled this term' + (slotOpenNow ? ' · a matching slot is open now' : ' · no matching slot open until a later term') + '.',
+        setName: e => { const m = { ...this.state.certMeta }; m[c.code] = e.target.value; this.put({ certMeta: m }); },
+      };
+    });
+
+    const certReqRows = [];
+    Object.keys(this.state.certReqs || {}).forEach(code => {
+      (this.state.certReqs[code] || []).forEach((q, i) => {
+        const cc = this.certColors(code);
+        const live = b.certs.find(x => x.code === code);
+        const openNow = live ? (live.now[q.slot || 'EL'] || 0) > 0 : false;
+        certReqRows.push({
+          cert: code, num: q.num, name: q.name, slot: q.slot || 'EL',
+          chipBg: cc[0], chipFg: cc[1],
+          state: offered[this.suffix(q.num)] ? 'scheduled' : (openNow ? 'needed now' : 'not this term'),
+          stateColor: offered[this.suffix(q.num)] ? '#2e7d5b' : (openNow ? '#b0261f' : '#8a8a90'),
+          border: offered[this.suffix(q.num)] ? '#cfe4d6' : (openNow ? '#e6b3ac' : '#f0f0eb'),
+          remove: () => {
+            const all = { ...this.state.certReqs };
+            all[code] = (all[code] || []).slice(); all[code].splice(i, 1);
+            this.put({ certReqs: all, copied: false });
+          },
+        });
+      });
+    });
+
+    const certOptions = (() => {
+      const set = {};
+      b.certs.forEach(c => set[c.code] = true);
+      ['C-IVT', 'CHAP', 'LISTA', 'A&H'].forEach(c => set[c] = true);
+      Object.keys(this.state.certReqs || {}).forEach(c => set[c] = true);
+      return Object.keys(set).map(code => ({ code }));
+    })();
+
+    const cohortCards = b.groups.filter(g => !g.manualGroup).map(g => ({
+      code: g.code,
+      n: this.state.counts[g.code] !== undefined ? this.state.counts[g.code] : (g.src === 'none' ? '' : g.n),
+      meta: this.progName(g.prefix) + ' · term ' + (g.off + 1) + ' of ' + g.grid.length,
+      srcLabel: g.src === 'report' ? 'from report' : (g.src === 'manual' ? 'entered by hand' : (g.src === 'admissions' ? 'admissions: ' + g.admBasis : 'none in report')),
+      srcColor: g.src === 'report' ? '#2e7d5b' : (g.src === 'manual' ? '#4a4a52' : (g.src === 'admissions' ? '#3a5a9c' : '#b0b0b6')),
+      border: g.n > 0 ? '#e4e4df' : '#efefe9', bg: g.n > 0 ? '#fff' : '#fbfbf9',
+      setN: e => { const c = { ...this.state.counts }; c[g.code] = e.target.value; this.put({ counts: c, copied: false }); },
+    }));
+
+    const totalActive = b.groups.reduce((a, g) => a + g.n, 0);
+    const exclusions = Object.keys(b.flags).map(k => {
+      const f = b.flags[k], on = !!this.state.inc[k];
+      return {
+        label: f.label, count: f.count, on,
+        border: on ? '#cfe4d6' : '#e8e8e3', bg: on ? '#f4faf6' : '#fbfbf9',
+        toggle: () => { const inc = { ...this.state.inc }; inc[k] = !on; this.put({ inc, copied: false }); },
+      };
+    }).sort((a, c) => c.count - a.count);
+    const totalExcluded = Object.keys(b.flags).reduce((a, k) => a + (this.state.inc[k] ? 0 : b.flags[k].count), 0);
+    const unknownKeys = Object.keys(b.roster.unknown);
+    const declared = b.groups.reduce((a, g) => a + (g.agg ? g.agg.csw + g.agg.map : 0), 0);
+    const view = { olRows, blRows, electives, termLabel, poolCohorts: b.pool.cohorts.join(', ') };
+    const fileBase = 'MSW Schedule Projections — ' + termLabel;
+
+    return {
+      season, year: this.state.year, termLabel,
+      setSeason: e => this.put({ season: e.target.value, copied: false }),
+      setYear: e => this.put({ year: e.target.value.replace(/[^\d]/g, '').slice(0, 4), copied: false }),
+      prevTerm: () => { const t = this.fromTi(this.ti(season, year) - 1); this.put({ season: t.season, year: t.year, copied: false }); },
+      nextTerm: () => { const t = this.fromTi(this.ti(season, year) + 1); this.put({ season: t.season, year: t.year, copied: false }); },
+      doWord: () => this.download(this.docx(view), fileBase + '.docx'),
+      doExcel: () => this.download(this.xlsx(view), fileBase + '.xlsx'),
+      copyLabel: this.state.copied ? 'Copied ✓' : 'Copy as table',
+      doCopy: () => {
+        const text = this.tsvOut(view);
+        const done = () => { this.setState({ copied: true }); setTimeout(() => this.setState({ copied: false }), 2200); };
+        if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, done); else done();
+      },
+
+      rosterOpen: this.state.rosterOpen,
+      toggleRoster: () => this.setState({ rosterOpen: !this.state.rosterOpen }),
+      rosterToggleLabel: this.state.rosterOpen ? 'Hide' : 'Edit',
+      rosterSummary: totalActive > 0
+        ? totalActive + ' students expected to register in ' + termLabel + ' across ' + cohortCards.filter(c => +c.n > 0).length + ' cohorts' + (totalExcluded ? ' · ' + totalExcluded + ' held out by report flags' : '')
+        : 'Paste your student report, or type headcounts by cohort, to project ' + termLabel,
+      rosterText: this.state.rosterText,
+      setRoster: e => this.put({ rosterText: e.target.value, counts: {}, copied: false }),
+      clearDisplay: (this.state.rosterText || '').length ? 'inline' : 'none',
+      clearRoster: () => this.put({ rosterText: '', copied: false }),
+      parseStatus: !(this.state.rosterText || '').trim() ? 'Nothing pasted yet'
+        : (b.roster.rows.length + ' students read' + (b.roster.rescinded ? ' · ' + b.roster.rescinded + ' rescinded (RSC) dropped' : '') + (b.roster.headerFound ? ' · header row recognised' : ' · no header row found, guessing columns')),
+      parseColor: !(this.state.rosterText || '').trim() ? '#9a9aa0' : (b.roster.headerFound ? '#2e7d5b' : '#b0561f'),
+
+      exclusions, exclDisplay: exclusions.length ? 'block' : 'none',
+      unknownDisplay: unknownKeys.length ? 'block' : 'none',
+      unknownList: unknownKeys.map(k => k + ' (' + b.roster.unknown[k] + ')').join(' · '),
+
+      cohorts: cohortCards, noCohortsDisplay: cohortCards.length ? 'none' : 'block',
+
+      admOpen: this.state.admOpen,
+      toggleAdm: () => this.setState({ admOpen: !this.state.admOpen }),
+      admToggleLabel: this.state.admOpen ? 'Hide' : 'Edit',
+      admSummary: (() => {
+        const used = b.groups.filter(g => g.src === 'admissions' && g.n > 0);
+        return used.length
+          ? used.map(g => g.code + ' ' + g.n).join(' · ') + ' — projected from admissions, not yet in the report'
+          : 'No cohort in ' + termLabel + ' needs an admissions projection — all of them are in the report';
+      })(),
+      admRows: (() => {
+        // One row per entry term that actually feeds this projection; if none, the next
+        // three entry terms so the numbers can be loaded before they are needed.
+        const needed = [];
+        b.groups.forEach(g => {
+          if (g.src !== 'admissions') return;
+          const ck = g.admKey + '|' + g.admYear;
+          if (!needed.some(x => x.ck === ck)) needed.push({ ck, key: g.admKey, year: g.admYear, codes: [g.code] });
+          else needed.find(x => x.ck === ck).codes.push(g.code);
+        });
+        let list = needed;
+        if (!list.length) {
+          const now = this.currentTi();
+          const seen = {};
+          for (let t = now; t < now + 4; t++) {
+            const d = this.fromTi(t);
+            Object.keys(this.admHist()).forEach(key => {
+              if (key.split('|')[1] !== d.season) return;
+              const ck = key + '|' + d.year;
+              if (seen[ck]) return;
+              seen[ck] = true;
+              list.push({ ck, key, year: d.year, codes: [] });
+            });
+          }
+        }
+        return list.map(item => {
+          const { ck, key, year, codes } = item;
+          const cyc = this.admCycle()[ck] || {};
+          const own = ((this.state.adm || {})[ck]) || {};
+          const e = { ...cyc, ...own };
+          const rates = this.admRates(key);
+          const proj = this.admProject(key, year);
+          const set = (field, value) => {
+            const all = { ...(this.state.adm || {}) };
+            all[ck] = { ...(all[ck] || {}), [field]: value };
+            this.put({ adm: all, copied: false });
+          };
+          const v = k => (e[k] === undefined || e[k] === null ? '' : String(e[k]));
+          return {
+            label: this.admKeyLabel(key) + ' · ' + this.capw(key.split('|')[1]) + ' ' + year + ' entry',
+            target: e.target !== undefined ? String(e.target) : String(this.admTargets()[key] || ''),
+            admits: v('admits'), coming: v('coming'), final: v('final'),
+            yieldVal: e.yield !== undefined ? String(e.yield) : String(Math.round(rates.yield * 100)),
+            hist: Math.round(rates.yield * 100) + '% yield · ' + Math.round(rates.coming * 100) + '% of admit/coming · ' + rates.years + '-year average'
+              + (cyc.apps ? ' · ' + cyc.apps + ' applications on file' : ''),
+            projected: proj.n, basis: proj.basis,
+            usedLabel: codes.length ? 'used for ' + codes.join(', ') : 'reference — not needed in ' + termLabel,
+            usedColor: codes.length ? '#3a5a9c' : '#b0b0b6',
+            rowBg: codes.length ? '#f7f9fd' : '#fff',
+            setTarget: ev => set('target', ev.target.value.replace(/[^\d]/g, '')),
+            setAdmits: ev => set('admits', ev.target.value.replace(/[^\d]/g, '')),
+            setComing: ev => set('coming', ev.target.value.replace(/[^\d]/g, '')),
+            setFinal: ev => set('final', ev.target.value.replace(/[^\d]/g, '')),
+            setYield: ev => set('yield', ev.target.value.replace(/[^\d]/g, '').slice(0, 3)),
+          };
+        });
+      })(),
+      stats: [
+        { label: 'Term', value: termLabel },
+        { label: 'Students counted', value: totalActive },
+        { label: 'Held out', value: totalExcluded },
+        { label: 'Cohorts', value: cohortCards.filter(c => +c.n > 0).length + (this.state.og || []).length },
+        { label: 'Sections projected', value: secTotal(olRows) + secTotal(blRows) + electives.reduce((a, e) => a + (parseFloat(e.sections) || 0), 0) },
+      ],
+
+      olRows, blRows,
+      olCount: secTotal(olRows) + ' sections', blCount: secTotal(blRows) + ' sections',
+      olEmptyDisplay: olRows.length ? 'none' : 'block', blEmptyDisplay: blRows.length ? 'none' : 'block',
+
+      clinPct: this.state.clinPct,
+      setClinPct: e => this.put({ clinPct: e.target.value.replace(/[^\d]/g, '').slice(0, 3), copied: false }),
+      specNote: declared > 0
+        ? declared + ' students have declared CSW or MAP in the report; the rest split by this percentage.'
+        : 'No declared specializations read yet, so specialized courses split by this percentage.',
+
+      allCohortCodes: cohortCards.map(c => ({ code: c.code })),
+      ogLabel: this.state.ogLabel, ogBase: this.state.ogBase, ogBehind: this.state.ogBehind, ogN: this.state.ogN,
+      setOgLabel: e => this.setState({ ogLabel: e.target.value }),
+      setOgBase: e => this.setState({ ogBase: e.target.value }),
+      setOgBehind: e => this.setState({ ogBehind: e.target.value }),
+      setOgN: e => this.setState({ ogN: e.target.value.replace(/[^\d]/g, '') }),
+      addOg: () => {
+        const base = this.state.ogBase || (cohortCards[0] && cohortCards[0].code);
+        if (!base) return;
+        this.put({ og: (this.state.og || []).concat([{ label: this.state.ogLabel || base + '*', base, behind: this.state.ogBehind || '1', n: this.state.ogN || '0' }]), ogLabel: '', ogN: '', copied: false });
+      },
+      ogList: (this.state.og || []).map((g, i) => ({
+        desc: g.label + ' · ' + g.n + ' students · ' + g.base + ' grid, ' + g.behind + ' term' + (g.behind === '1' ? '' : 's') + ' behind',
+        remove: () => { const og = (this.state.og || []).slice(); og.splice(i, 1); this.put({ og, copied: false }); },
+      })),
+
+      electives,
+      poolCohorts: b.pool.cohorts.join(', '),
+      poolBreak: [
+        { label: 'Elective slots', seats: b.pool.EL + ' needed · ' + seatsBy.EL + ' planned', from: b.pool.from.EL.join(', ') || '—' },
+        { label: 'APD slots', seats: b.pool.APD + ' needed · ' + seatsBy.APD + ' planned', from: b.pool.from.APD.join(', ') || '—' },
+        { label: 'ACP slots', seats: b.pool.ACP + ' needed · ' + seatsBy.ACP + ' planned', from: b.pool.from.ACP.join(', ') || '—' },
+      ],
+      poolNote: poolTotal > 0
+        ? 'Cohorts in this term need ' + poolTotal + ' elective/APD/ACP seats in total. Which courses run is your call — amber rows are required by a certificate and have no sections yet.'
+        : 'No cohort in this term has an elective, APD or ACP slot.',
+      poolStatus: poolTotal > 0 ? elecSeats + ' seats planned vs ' + poolTotal + ' needed' : '',
+      poolColor: elecSeats >= poolTotal ? '#2e7d5b' : '#b0261f',
+      addElective: () => this.put({ elecExtra: (this.state.elecExtra || []).concat([{ num: 'new' + ((this.state.elecExtra || []).length + 1), name: '' }]) }),
+      clearElectives: () => { const all = { ...this.state.elecOv }; delete all[ovKey]; this.put({ elecOv: all, copied: false }); },
+      autoElectives: () => {
+        const all = { ...this.state.elecOv };
+        all[ovKey] = { ...(all[ovKey] || {}) };
+        const need = {};
+        Object.keys(this.state.certReqs || {}).forEach(code => (this.state.certReqs[code] || []).forEach(q => need[this.suffix(q.num)] = true));
+        let planned = 0;
+        catalog.filter(e => need[this.suffix(e.num)]).forEach(e => { all[ovKey][e.num] = { ...(all[ovKey][e.num] || {}), sections: '1' }; planned += 25; });
+        const rest = catalog.filter(e => !need[this.suffix(e.num)]);
+        const per = rest.length ? Math.max(1, Math.ceil(Math.max(0, poolTotal - planned) / 25 / rest.length)) : 0;
+        rest.forEach(e => { all[ovKey][e.num] = { ...(all[ovKey][e.num] || {}), sections: String(per) }; });
+        this.put({ elecOv: all, copied: false });
+      },
+
+      certs, noCertsDisplay: certs.length ? 'none' : 'block',
+      certReqRows, certOptions,
+      reqCert: this.state.reqCert || (certOptions[0] && certOptions[0].code) || '',
+      reqNum: this.state.reqNum, reqName: this.state.reqName, reqSlot: this.state.reqSlot,
+      setReqCert: e => this.setState({ reqCert: e.target.value }),
+      setReqNum: e => this.setState({ reqNum: e.target.value }),
+      setReqName: e => this.setState({ reqName: e.target.value }),
+      setReqSlot: e => this.setState({ reqSlot: e.target.value }),
+      addReq: () => {
+        const code = this.state.reqCert || (certOptions[0] && certOptions[0].code);
+        const num = String(this.state.reqNum || '').trim();
+        if (!code || !num) return;
+        const all = { ...this.state.certReqs };
+        all[code] = (all[code] || []).concat([{ num, name: this.state.reqName || '', slot: this.state.reqSlot || 'EL' }]);
+        this.put({ certReqs: all, reqNum: '', reqName: '', copied: false });
+      },
+
+      notes: this.state.notes,
+      setNotes: e => this.put({ notes: e.target.value, copied: false }),
+    };
+  }
+}
+
+</script>
+</body>
+</html>
